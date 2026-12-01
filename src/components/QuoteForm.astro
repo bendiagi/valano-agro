@@ -108,7 +108,6 @@ const hint = (name: string) => `hint-${name}`;
 
       <div class="field" data-field="phone">
         <label for="phone">{f.phone}</label>
-        <p class="field__hint" id={hint('phone')}>{f.phoneHint}</p>
         <div class="phone">
           <div class="phone__code" data-phone-code>
             <span class="phone__shown" aria-hidden="true" data-phone-shown>
@@ -125,7 +124,7 @@ const hint = (name: string) => `hint-${name}`;
               </optgroup>
             </select>
           </div>
-          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength={FIELD_LIMITS.phone} aria-describedby={`${hint('phone')} ${err('phone')}`} />
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength={FIELD_LIMITS.phone} aria-describedby={err('phone')} />
         </div>
         <p class="field__error" id={err('phone')} hidden><Icon name="alert" size={18} /><span></span></p>
       </div>

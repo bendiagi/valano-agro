@@ -282,7 +282,6 @@ export const es: Copy = {
       country: 'País',
       countryPlaceholder: 'Elija un país',
       phone: 'Teléfono',
-      phoneHint: 'Elija el código de país y escriba su número',
       phoneCode: 'Código de país',
       phoneCodePlaceholder: 'Código',
       email: 'Correo electrónico',

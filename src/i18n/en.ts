@@ -280,7 +280,6 @@ export const en = {
       country: 'Country',
       countryPlaceholder: 'Choose a country',
       phone: 'Phone',
-      phoneHint: 'Pick the country code, then type your number',
       phoneCode: 'Country code',
       phoneCodePlaceholder: 'Code',
       email: 'Email',
