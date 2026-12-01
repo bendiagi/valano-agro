@@ -31,7 +31,7 @@ sources:
   - title: "Methyl bromide: quarantine and pre-shipment uses (brochure)"
     publisher: "Ozone Secretariat (UNEP) and IPPC"
     url: "https://www.ippc.int/static/media/uploads/brochure_qps_unep_ozone_secretariat_mp_brochure_qsp.pdf"
-  - title: "Acumen invests in AgroEknor"
+  - title: "New Acumen investee AgroEknor connects Nigerian smallholder farmers to premium global hibiscus markets"
     publisher: "Acumen"
     url: "https://acumen.org/blog/acumen-invests-agroeknor-hibiscus-nigeria/"
     date: "6 February 2026"

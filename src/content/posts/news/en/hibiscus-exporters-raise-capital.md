@@ -19,7 +19,7 @@ sources:
     publisher: "ImpactAlpha"
     url: "https://impactalpha.com/?p=117377"
     date: "8 April 2025"
-  - title: "Acumen invests in AgroEknor"
+  - title: "New Acumen investee AgroEknor connects Nigerian smallholder farmers to premium global hibiscus markets"
     publisher: "Acumen"
     url: "https://acumen.org/blog/acumen-invests-agroeknor-hibiscus-nigeria/"
     date: "6 February 2026"

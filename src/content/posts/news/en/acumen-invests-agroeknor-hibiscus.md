@@ -11,7 +11,7 @@ keyPoints:
   - AgroEknor works with more than 6,000 farmers, 82% of them women, and plans to reach more than 24,000.
   - It runs one of only seven fumigation chambers accredited by NAQS, according to Acumen.
 sources:
-  - title: "Acumen invests in AgroEknor"
+  - title: "New Acumen investee AgroEknor connects Nigerian smallholder farmers to premium global hibiscus markets"
     publisher: "Acumen"
     url: "https://acumen.org/blog/acumen-invests-agroeknor-hibiscus-nigeria/"
     date: "6 February 2026"
@@ -25,11 +25,11 @@ Acumen, the impact investment fund, has invested in **AgroEknor**, a Nigerian co
 
 ## Who AgroEknor is
 
-According to Acumen, AgroEknor sources from more than **6,000 smallholder farmers**, 82% of them women, and aims to work with more than **24,000**. It sells to buyers in Mexico, the United States and China, under brands that include Madala and YieldPro.
+According to Acumen, AgroEknor sources from more than **6,000 smallholder farmers**, 82% of them women, and aims to work with more than **24,000**. It exports dried hibiscus to buyers in Mexico, the United States and China. It also makes Madala, a hibiscus cordial sold in Nigeria, and runs YieldPro, a platform for tracing produce back to the farm.
 
 Acumen says the company owns one of only **seven fumigation chambers accredited by NAQS**, Nigeria's quarantine service. Fumigation is a condition of export to Mexico, so treatment capacity is a real bottleneck for the trade.
 
-The new money is earmarked for working capital, buying the sorting facility the company uses, and opening new markets. The Challenge Fund for Youth Employment (CFYE) is also supporting the company. AgroEknor already had backing from Aruwa Capital, which first invested in December 2022 and added a follow-on investment in 2024 ([our piece on how exporters are raising money](/en/news/hibiscus-exporters-raise-capital/)).
+The new money is earmarked for working capital for buying and shipping hibiscus, buying the sorting facility the company currently leases, and opening new markets. The Challenge Fund for Youth Employment (CFYE) is also supporting the company. AgroEknor already had backing from Aruwa Capital, which first invested in December 2022 and added a follow-on investment in 2024 ([our piece on how exporters are raising money](/en/news/hibiscus-exporters-raise-capital/)).
 
 ## Why it matters for the trade
 
