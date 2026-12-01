@@ -1,0 +1,137 @@
+---
+/** News or Articles listing, in either language. */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import JournalTabs from '../components/JournalTabs.astro';
+import PostMeta from '../components/PostMeta.astro';
+import NextStep from '../components/NextStep.astro';
+import Icon from '../components/Icon.astro';
+import { t, path, type Lang } from '../i18n';
+import { listFor, postPath } from '../lib/posts';
+
+interface Props { lang: Lang; section: 'news' | 'articles' }
+const { lang, section } = Astro.props;
+const c = t(lang);
+const j = c.journal;
+const head = j[section];
+const posts = await listFor(section === 'news' ? 'news' : 'article', lang);
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    '@id': abs(path(section, lang)),
+    name: head.heading,
+    description: c.seo[section].description,
+    inLanguage: lang,
+    publisher: { '@id': abs('/#org') },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(postPath(p)), name: p.data.title })),
+    },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: c.nav.home, item: abs(path('home', lang)) },
+      { '@type': 'ListItem', position: 2, name: head.heading, item: abs(path(section, lang)) },
+    ],
+  },
+];
+---
+
+<Base lang={lang} page={section} title={c.seo[section].title} description={c.seo[section].description} jsonLd={jsonLd}>
+  <PageHead title={head.heading}>
+    <p class="lede">{head.intro}</p>
+    <JournalTabs lang={lang} current={section} />
+  </PageHead>
+
+  <section class="section journal" aria-label={head.heading}>
+    <div class="wrap">
+      {!lead && <p class="muted">{j.empty}</p>}
+
+      {lead && (
+        <article class="lead">
+          <PostMeta post={lead} lang={lang} />
+          <h2 class="lead__title" lang={lead.data.lang}>
+            <a href={postPath(lead)}>{lead.data.title}</a>
+          </h2>
+          <p class="lead__desc" lang={lead.data.lang}>{lead.data.description}</p>
+          {lead.data.keyPoints && (
+            <ul class="lead__points" lang={lead.data.lang}>
+              {lead.data.keyPoints.slice(0, 3).map((k) => <li><Icon name="check" size={18} />{k}</li>)}
+            </ul>
+          )}
+        </article>
+      )}
+
+      {rest.length > 0 && (
+        <ol class="plist" role="list">
+          {rest.map((p) => (
+            <li class="plist__item">
+              <article>
+                <PostMeta post={p} lang={lang} />
+                <h2 class="plist__title" lang={p.data.lang}>
+                  <a href={postPath(p)}>{p.data.title}</a>
+                </h2>
+                <p class="plist__desc" lang={p.data.lang}>{p.data.description}</p>
+              </article>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <p class="journal__feed">
+        <a href="/en/feed.xml" class="small">{j.feed}</a>
+      </p>
+    </div>
+  </section>
+
+  <NextStep lang={lang} heading={j.ctaHeading} text={j.ctaText} />
+</Base>
+
+<style>
+  .journal { padding-top: var(--s-6); }
+
+  .lead {
+    display: grid;
+    gap: var(--s-2);
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid var(--c-line);
+    max-width: 52rem;
+  }
+  .lead__title { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem); line-height: 1.18; }
+  .lead__desc { font-size: 1.125rem; line-height: 1.75rem; max-width: 44rem; }
+  .lead__points { list-style: none; padding: 0; display: grid; gap: 0.5rem; margin-top: var(--s-1); }
+  .lead__points li { display: flex; gap: 0.625rem; align-items: baseline; max-width: 44rem; }
+  .lead__points :global(svg) { flex: none; color: var(--c-leaf); transform: translateY(3px); }
+
+  .lead__title a,
+  .plist__title a {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur) var(--ease-out), color var(--dur-fast) ease;
+  }
+  .lead__title a:hover,
+  .plist__title a:hover { color: var(--c-bright); background-size: 100% 1px; }
+
+  .plist { list-style: none; padding: 0; display: grid; }
+  .plist__item { padding-block: var(--s-4); border-bottom: 1px solid var(--c-line); }
+  .plist__item article { display: grid; gap: var(--s-1); max-width: 48rem; }
+  .plist__title { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .plist__desc { color: var(--c-charcoal); }
+
+  @media (min-width: 64rem) {
+    .plist { grid-template-columns: 1fr 1fr; column-gap: var(--s-8); }
+  }
+
+  .journal__feed { margin-top: var(--s-4); }
+  .journal__feed a { color: var(--c-stone); }
+</style>

@@ -1,0 +1,87 @@
+---
+/** The five promises on a Hibiscus Red band. A ruled list, not a card grid. */
+import Icon from './Icon.astro';
+import { t, type Lang } from '../i18n';
+import { promises } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  compact?: boolean;
+}
+const { lang, compact = false } = Astro.props;
+const c = t(lang);
+---
+
+<section class:list={['promises band-red', compact && 'promises--compact']} aria-labelledby="promises-h">
+  <div class="wrap">
+    <h2 id="promises-h">{c.promises.heading}</h2>
+    <ul class="promises__list">
+      {promises(lang).map((p) => (
+        <li class="promises__item">
+          <Icon name={p.icon} class="promises__icon" size={28} />
+          <p>
+            <strong>{p.title}</strong> {p.text}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .promises { padding-block: var(--section); }
+  .promises h2 { max-width: 20ch; }
+  .promises__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--s-5);
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent);
+  }
+  .promises__item {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: var(--s-2);
+    align-items: start;
+    padding-block: var(--s-3);
+    border-bottom: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent);
+  }
+  .promises__icon { color: var(--c-pink); width: 1.75rem; height: 1.75rem; }
+  .promises__item p { color: var(--c-pink); max-width: 32ch; }
+  .promises__item strong {
+    display: block;
+    color: var(--c-white);
+    font-family: var(--font-head);
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .promises__list { grid-template-columns: repeat(2, 1fr); column-gap: var(--s-5); }
+  }
+  @media (min-width: 64rem) {
+    .promises__list {
+      grid-template-columns: repeat(5, 1fr);
+      column-gap: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent);
+    }
+    .promises__item {
+      grid-template-columns: 1fr;
+      gap: var(--s-3);
+      padding: var(--s-4) var(--s-3) var(--s-4) 0;
+      border-bottom: 0;
+    }
+    .promises__item + .promises__item {
+      padding-left: var(--s-3);
+      border-left: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .promises__item { animation: promise-in var(--dur-slow) var(--ease-out) both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    @keyframes promise-in { from { opacity: 0.001; transform: translateY(14px); } }
+  }
+</style>

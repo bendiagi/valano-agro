@@ -1,0 +1,331 @@
+---
+/** One news story or article. */
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostMeta from '../components/PostMeta.astro';
+import NextStep from '../components/NextStep.astro';
+import Icon from '../components/Icon.astro';
+import { t, path, otherLang, type Lang } from '../i18n';
+import { postPath, sectionKey, translationsOf, relatedTo, formatDate, isoDate, readingMinutes, type Post } from '../lib/posts';
+import { photos, photoUrl } from '../lib/photos';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+const lang = d.lang as Lang;
+const c = t(lang);
+const j = c.journal;
+const section = sectionKey(d.kind);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const showToc = toc.length >= 3;
+
+const translations = await translationsOf(post);
+const other = otherLang(lang);
+const otherVersion = translations.find((p) => p.data.lang === other);
+const alternates = [{ lang, path: postPath(post) }, ...translations.map((p) => ({ lang: p.data.lang as Lang, path: postPath(p) }))];
+const related = await relatedTo(post);
+
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const url = abs(postPath(post));
+const modified = d.updated ?? d.date;
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@type': d.kind === 'news' ? 'NewsArticle' : 'Article',
+    '@id': `${url}#article`,
+    mainEntityOfPage: url,
+    headline: d.title,
+    description: d.description,
+    inLanguage: lang,
+    datePublished: d.date.toISOString(),
+    dateModified: modified.toISOString(),
+    author: { '@type': 'Organization', name: 'Valano Agro', url: abs(path('about', lang)) },
+    publisher: { '@id': abs('/#org') },
+    image: [photoUrl(photos.pileTop, 1200, [1200, 630])],
+    articleSection: j[section].heading,
+    keywords: d.tags.join(', '),
+    wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+    timeRequired: `PT${readingMinutes(post.body)}M`,
+    citation: d.sources.filter((s) => s.url).map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url, publisher: s.publisher })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: c.nav.home, item: abs(path('home', lang)) },
+      { '@type': 'ListItem', position: 2, name: j[section].heading, item: abs(path(section, lang)) },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
+if (d.faq?.length) {
+  jsonLd.push({
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+
+<Base
+  lang={lang}
+  page={section}
+  title={`${d.title} · Valano Agro`}
+  description={d.description}
+  canonicalPath={postPath(post)}
+  alternates={alternates}
+  langSwitchHref={otherVersion ? postPath(otherVersion) : path(section, other)}
+  article={{ published: d.date.toISOString(), modified: modified.toISOString(), section: j[section].heading, tags: d.tags }}
+  jsonLd={jsonLd}
+>
+  <article class="post">
+    <header class="post-head">
+      <div class="wrap post-head__inner">
+        <nav class="crumbs" aria-label={j.breadcrumb}>
+          <ol role="list">
+            <li><a href={path('home', lang)}>{c.nav.home}</a></li>
+            <li><a href={path(section, lang)}>{j[section].heading}</a></li>
+          </ol>
+        </nav>
+        <PostMeta post={post} lang={lang} class="rise" />
+        <h1 class="rise" style="--delay: 40ms">{d.title}</h1>
+        <p class="lede post-head__desc rise" style="--delay: 80ms">{d.description}</p>
+        {d.updated && (
+          <p class="post-head__updated small">
+            {j.updated} <time datetime={isoDate(d.updated)}>{formatDate(d.updated, lang)}</time>
+          </p>
+        )}
+      </div>
+    </header>
+
+    <div class="wrap post-grid">
+      {showToc && (
+        <aside class="post-toc no-print" aria-labelledby="toc-h">
+          <details open>
+            <summary id="toc-h">{j.contents}</summary>
+            <ol role="list">
+              {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </details>
+        </aside>
+      )}
+
+      <div class:list={['post-main', !showToc && 'post-main--solo']}>
+        {d.keyPoints && (
+          <section class="keypoints" aria-labelledby="kp-h">
+            <h2 id="kp-h">{j.keyPoints}</h2>
+            <ul role="list">
+              {d.keyPoints.map((k) => <li><Icon name="check" size={20} />{k}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {d.faq && (
+          <section class="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">{j.faq}</h2>
+            {d.faq.map((f) => (
+              <details>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </section>
+        )}
+
+        {d.sources.length > 0 && (
+          <section class="sources" aria-labelledby="src-h">
+            <h2 id="src-h">{j.sources}</h2>
+            <ol>
+              {d.sources.map((s) => (
+                <li>
+                  {s.url ? <a href={s.url} rel="noopener" target="_blank">{s.title}</a> : <span>{s.title}</span>}
+                  <span class="sources__pub">
+                    {s.publisher}{s.date && <>, {s.date}</>}{s.note && <>. {s.note}</>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p class="small muted">{j.sourcesNote}{d.kind === 'news' && <> {j.newsNote}</>}</p>
+          </section>
+        )}
+
+        <footer class="byline">
+          <p class="byline__name">{j.author}</p>
+          <p class="small">{j.authorBio}</p>
+        </footer>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section related" aria-labelledby="rel-h">
+      <div class="wrap">
+        <h2 id="rel-h">{j.related}</h2>
+        <ul class="related__list" role="list">
+          {related.map((p) => (
+            <li>
+              <PostMeta post={p} lang={lang} />
+              <a class="related__title" href={postPath(p)}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+        <p class="related__all">
+          <a class="link-arrow" href={path(section, lang)}>
+            {section === 'news' ? j.allNews : j.allArticles}
+            <Icon name="arrow" />
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
+
+  <NextStep lang={lang} heading={j.ctaHeading} text={j.ctaText} />
+</Base>
+
+<style>
+  .post-head { padding-block: var(--s-4) var(--s-5); border-bottom: 1px solid var(--c-line); }
+  .post-head__inner { display: grid; gap: var(--s-2); max-width: calc(52rem + 2 * var(--gutter)); margin-inline: 0; }
+  @media (min-width: 64rem) {
+    .post-head { padding-block: var(--s-6) var(--s-8); }
+    .post-head__inner { margin-inline: auto; max-width: calc(var(--max) + 2 * var(--gutter)); }
+    .post-head__inner > * { max-width: 52rem; }
+  }
+  .post-head h1 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.12; }
+  .post-head__desc { max-width: 44rem; }
+  .post-head__updated { color: var(--c-stone); }
+
+  .crumbs ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 0.25rem; font-size: var(--fs-small); }
+  .crumbs li + li::before { content: '/'; margin-right: 0.25rem; color: var(--c-stone); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--c-stone); }
+  .crumbs a:hover { color: var(--c-hibiscus); }
+
+  .post-grid { display: grid; gap: var(--s-4); padding-block: var(--s-5) var(--s-8); }
+  .post-main { display: grid; gap: var(--s-6); min-width: 0; max-width: 44rem; }
+  @media (min-width: 64rem) {
+    .post-grid { grid-template-columns: 15rem minmax(0, 44rem); gap: var(--s-10); padding-top: var(--s-8); }
+    .post-main--solo { grid-column: 2; }
+  }
+
+  /* Contents */
+  .post-toc details { border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-white); }
+  .post-toc summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0.5rem 1rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--c-hibiscus);
+    cursor: pointer;
+  }
+  .post-toc ol { list-style: none; padding: 0 1rem 0.75rem; display: grid; counter-reset: toc; }
+  .post-toc li { counter-increment: toc; }
+  .post-toc a {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    padding-block: 0.4rem;
+    color: var(--c-charcoal);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    text-decoration: none;
+  }
+  .post-toc a::before { content: counter(toc); color: var(--c-stone); font-variant-numeric: tabular-nums; }
+  .post-toc a:hover { color: var(--c-hibiscus); }
+  @media (min-width: 64rem) {
+    .post-toc { position: sticky; top: 6rem; align-self: start; }
+    .post-toc details { border: 0; background: none; }
+    .post-toc summary { padding-inline: 0; pointer-events: none; list-style: none; }
+    .post-toc summary::-webkit-details-marker { display: none; }
+    .post-toc ol { padding-inline: 0; border-left: 1px solid var(--c-line); }
+    .post-toc a { padding-left: 0.875rem; }
+  }
+
+  /* Key points */
+  .keypoints {
+    padding: var(--s-3);
+    background: var(--c-leaf-tint);
+    border-radius: var(--radius);
+  }
+  .keypoints h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--c-leaf); }
+  .keypoints ul { list-style: none; padding: 0; display: grid; gap: 0.625rem; margin-top: var(--s-2); }
+  .keypoints li { display: flex; gap: 0.625rem; align-items: baseline; }
+  .keypoints :global(svg) { flex: none; color: var(--c-leaf); transform: translateY(4px); }
+
+  /* Body */
+  .prose { font-size: 1.0625rem; line-height: 1.8rem; }
+  @media (min-width: 48rem) { .prose { font-size: 1.125rem; line-height: 1.9rem; } }
+  .prose :global(> * + *) { margin-top: 1.1em; }
+  .prose :global(h2) { margin-top: 2em; font-size: var(--fs-h2); line-height: var(--lh-h2); scroll-margin-top: 6rem; }
+  .prose :global(h3) { margin-top: 1.6em; font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--c-charcoal); }
+  .prose :global(h2 + *), .prose :global(h3 + *) { margin-top: 0.6em; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.25em; }
+  .prose :global(li + li) { margin-top: 0.4em; }
+  .prose :global(li::marker) { color: var(--c-hibiscus); }
+  .prose :global(strong) { font-weight: 650; }
+  .prose :global(blockquote) {
+    padding: var(--s-2) var(--s-3);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-size: 1.1875rem;
+    line-height: 1.75rem;
+    color: var(--c-hibiscus);
+  }
+  .prose :global(table) { width: 100%; font-size: var(--fs-small); line-height: var(--lh-small); background: var(--c-white); }
+  .prose :global(th), .prose :global(td) { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--c-line); text-align: left; vertical-align: top; }
+  .prose :global(th) { font-family: var(--font-head); color: var(--c-hibiscus); background: var(--c-sun); }
+  .prose :global(.table-scroll) { overflow-x: auto; border: 1px solid var(--c-line); border-radius: var(--radius); }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--c-line); margin-block: 2em; }
+
+  /* FAQ */
+  .faq h2, .sources h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); margin-bottom: var(--s-2); }
+  .faq details { border-top: 1px solid var(--c-line); }
+  .faq details:last-of-type { border-bottom: 1px solid var(--c-line); }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: 3.25rem;
+    padding-block: 0.75rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; flex: none; font-size: 1.5rem; color: var(--c-hibiscus); transition: transform var(--dur) var(--ease-out); }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { padding-bottom: var(--s-2); max-width: 40rem; }
+
+  /* Sources */
+  .sources ol { padding-left: 1.25rem; display: grid; gap: 0.75rem; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .sources li::marker { color: var(--c-stone); font-variant-numeric: tabular-nums; }
+  .sources a { font-weight: 600; overflow-wrap: anywhere; }
+  .sources__pub { display: block; color: var(--c-stone); }
+  .sources > p { margin-top: var(--s-2); }
+
+  .byline { padding-top: var(--s-3); border-top: 1px solid var(--c-line); display: grid; gap: 0.25rem; }
+  .byline__name { font-family: var(--font-head); font-weight: 700; color: var(--c-hibiscus); }
+  .byline .small { color: var(--c-stone); max-width: 36rem; }
+
+  /* Related */
+  .related { border-top: 1px solid var(--c-line); padding-block: var(--s-8); }
+  .related h2 { margin-bottom: var(--s-3); }
+  .related__list { list-style: none; padding: 0; display: grid; gap: var(--s-4); }
+  .related__list li { display: grid; gap: 0.5rem; align-content: start; padding-top: var(--s-2); border-top: 2px solid var(--c-hibiscus); }
+  .related__title { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h3); line-height: var(--lh-h3); text-decoration: none; }
+  .related__title:hover { text-decoration: underline; }
+  .related__all { margin-top: var(--s-3); }
+  @media (min-width: 48rem) { .related__list { grid-template-columns: repeat(3, 1fr); } }
+
+  @media print {
+    .related, .crumbs { display: none; }
+    .post-grid { display: block; }
+  }
+</style>

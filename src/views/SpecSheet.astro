@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import PrintSheet from '../components/PrintSheet.astro';
+import SpecTable from '../components/SpecTable.astro';
+import { site } from '../config/site';
+import { t, fill, type Lang } from '../i18n';
+import { supplyDetails } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const h = c.hibiscus;
+const dated = fill(c.profile.dated, {
+  date: new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-MX', { dateStyle: 'long' }).format(new Date()),
+});
+---
+
+<Base lang={lang} page="specSheet" title={c.seo.specSheet.title} description={c.seo.specSheet.description} print noindex>
+  <PrintSheet lang={lang} back="hibiscus" backLabel={c.nav.hibiscus}>
+    <article class="sheet" aria-labelledby="ss-h">
+      <header class="sheet__head">
+        <Logo />
+        <p class="tagline">{c.meta.tagline}</p>
+      </header>
+      <div>
+        <h1 id="ss-h">{c.home.tag.product}</h1>
+        <p class="latin"><em>Hibiscus sabdariffa</em> · Katsina, Jigawa, Kano · Nigeria</p>
+        <p class="grade">{h.grades[0]}</p>
+      </div>
+      <SpecTable lang={lang} />
+      <section>
+        <h2>{h.detailsHeading}</h2>
+        <dl class="kv">
+          {supplyDetails(lang).map((d) => (<><dt>{d.term}</dt><dd>{d.text}</dd></>))}
+        </dl>
+      </section>
+      <p class="usedfor">{h.usedFor}</p>
+      <footer class="sheet__foot">
+        <span>{site.legalName} · {site.contact.email} · {site.contact.phone}</span>
+        <span>{dated}</span>
+      </footer>
+    </article>
+  </PrintSheet>
+</Base>
+
+<style>
+  .latin { color: var(--c-stone); margin-top: 1mm; }
+  .grade { margin-top: 3mm; font-weight: 500; }
+  .usedfor { color: var(--c-stone); }
+  .sheet dl.kv { margin-top: 2mm; }
+</style>

@@ -1,0 +1,53 @@
+---
+/** Final call to action. Every page ends with a next step (brief). */
+import Icon from './Icon.astro';
+import { t, path, type Lang } from '../i18n';
+import { whatsappHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+  heading?: string;
+  text?: string;
+  showProfile?: boolean;
+}
+const c = t(Astro.props.lang);
+const { lang, heading = c.home.cta.heading, text = c.home.cta.text, showProfile = true } = Astro.props;
+const wa = whatsappHref(lang);
+const external = wa.startsWith('https://');
+---
+
+<section class="next band-pink" aria-labelledby="next-h">
+  <div class="wrap next__inner">
+    <div class="next__text">
+      <h2 id="next-h">{heading}</h2>
+      <p class="lede">{text}</p>
+    </div>
+    <div class="btn-row next__actions">
+      <a class="btn" href={path('quote', lang)} data-event="Quote click" data-event-from="next-step">{c.ui.requestQuote}</a>
+      <a class="btn btn--secondary" href={wa} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} data-event="WhatsApp click" data-event-from="next-step">
+        <Icon name="whatsapp" />
+        {c.ui.chatWhatsApp}
+      </a>
+      {showProfile && (
+        <a class="link-arrow next__profile" href={path('profile', lang)} data-event="Profile download">
+          <Icon name="download" />
+          {c.ui.downloadProfile}
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .next { padding-block: var(--s-8); }
+  .next__inner { display: grid; gap: var(--s-4); align-items: center; }
+  .next__text p { margin-top: var(--s-1); max-width: 36rem; }
+  .next__actions { align-items: center; }
+  .next__profile { margin-left: var(--s-1); }
+  .next .btn--secondary { background: var(--c-white); }
+  .next .btn--secondary:hover { background: var(--c-hibiscus); }
+  @media (min-width: 64rem) {
+    .next__inner { grid-template-columns: 1fr auto; gap: var(--s-8); }
+    .next__actions { justify-content: flex-end; max-width: 34rem; }
+  }
+</style>

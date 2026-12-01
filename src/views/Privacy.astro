@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, isSet } from '../config/site';
+import { t, fill, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const p = c.privacy;
+// Fill the contact placeholders from config once they are set.
+const contact = (s: string) =>
+  s
+    .replace(/\[(registered address|domicilio registrado)\]/g, isSet(site.contact.address) ? site.contact.address : '$&')
+    .replace(/\[(sales email|correo de ventas)\]/g, isSet(site.contact.email) ? site.contact.email : '$&');
+const updated = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-MX', { dateStyle: 'long' }).format(new Date('2026-12-01T12:00:00Z'));
+---
+
+<Base lang={lang} page="privacy" title={c.seo.privacy.title} description={c.seo.privacy.description}>
+  <PageHead title={p.heading}>
+    <p class="muted">{fill(p.updated, { date: updated })}</p>
+    <p class="draft">{p.draft}</p>
+  </PageHead>
+  <section class="section">
+    <div class="wrap privacy">
+      {p.sections.map((s) => (
+        <section class="privacy__section">
+          <h2>{s.h}</h2>
+          {s.p.map((para) => <p>{contact(para)}</p>)}
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .privacy { display: grid; gap: var(--s-5); max-width: 44rem; }
+  .privacy__section h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+  .privacy__section p { margin-top: var(--s-1); }
+  .draft { font-size: var(--fs-small); line-height: var(--lh-small); }
+</style>

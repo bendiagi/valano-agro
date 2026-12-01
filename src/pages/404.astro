@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, path } from '../i18n';
+
+const en = t('en');
+const es = t('es');
+---
+
+<Base lang="en" page="notFound" title={`${en.seo.notFound.title} / ${es.notFound.heading}`} noindex>
+  <section class="section">
+    <div class="wrap nf">
+      <p class="nf__code num" aria-hidden="true">404</p>
+      <div class="nf__cols">
+        <div class="nf__col">
+          <h1>{en.notFound.heading}</h1>
+          <p class="lede">{en.notFound.text}</p>
+          <div class="btn-row">
+            <a class="btn" href={path('home', 'en')}>{en.notFound.home}</a>
+            <a class="btn btn--secondary" href={path('quote', 'en')}>{en.ui.requestQuote}</a>
+          </div>
+        </div>
+        <div class="nf__col" lang="es">
+          <h2>{es.notFound.heading}</h2>
+          <p class="lede">{es.notFound.text}</p>
+          <div class="btn-row">
+            <a class="btn" href={path('home', 'es')}>{es.notFound.home}</a>
+            <a class="btn btn--secondary" href={path('quote', 'es')}>{es.ui.requestQuote}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: var(--s-6); }
+  .nf__code {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(4rem, 2rem + 8vw, 7rem);
+    line-height: 1;
+    color: var(--c-pink);
+    letter-spacing: -0.04em;
+  }
+  .nf__cols { display: grid; gap: var(--s-6); margin-top: var(--s-4); }
+  .nf__col { display: grid; gap: var(--s-2); justify-items: start; }
+  .nf__col h2 { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+  @media (min-width: 48rem) {
+    .nf__cols { grid-template-columns: 1fr 1fr; gap: var(--s-8); }
+    .nf__col + .nf__col { border-left: 1px solid var(--c-line); padding-left: var(--s-8); }
+  }
+</style>

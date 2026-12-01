@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import LoadTag from '../components/LoadTag.astro';
+import Promises from '../components/Promises.astro';
+import SpecTable from '../components/SpecTable.astro';
+import Steps from '../components/Steps.astro';
+import NextStep from '../components/NextStep.astro';
+import LatestGuides from '../components/LatestGuides.astro';
+import { t, path, type Lang } from '../i18n';
+import { shortSteps } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const h = c.home;
+---
+
+<Base lang={lang} page="home" title={c.seo.home.title} description={c.seo.home.description}>
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="hero__tagline rise">{c.meta.tagline}</p>
+        <h1 id="hero-h" class="rise" style="--delay: 60ms">{h.hero.headline}</h1>
+        <p class="lede rise" style="--delay: 140ms">{h.hero.sub}</p>
+        <div class="btn-row rise" style="--delay: 220ms">
+          <a class="btn" href={`${path('quote', lang)}?want=sample`} data-event="Sample click" data-event-from="hero">{c.ui.requestSample}</a>
+          <a class="btn btn--secondary" href={`${path('hibiscus', lang)}#spec`}>{c.ui.seeSpecs}</a>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__photo">
+          <Photo photo="pileTop" alt={h.hero.imageAlt} ratio={[4, 5]} sizes="(min-width: 64rem) 34rem, 92vw" eager />
+        </div>
+        <LoadTag lang={lang} class="hero__tag" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Five promises -->
+  <Promises lang={lang} />
+
+  <!-- 3. The product -->
+  <section class="section product" aria-labelledby="product-h">
+    <div class="wrap product__grid">
+      <div class="product__photo">
+        <Photo photo="calyces" alt={h.product.imageAlt} ratio={[4, 5]} sizes="(min-width: 64rem) 30rem, 92vw" />
+      </div>
+      <div class="product__text stack" style="--stack: var(--s-3)">
+        <h2 id="product-h">{h.product.heading}</h2>
+        <p class="lede">{h.product.text}</p>
+        <SpecTable lang={lang} rows={4} showNote={false} />
+        <a class="link-arrow" href={`${path('hibiscus', lang)}#spec`}>
+          {c.ui.seeSpecs}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Who we supply -->
+  <section class="section band-white supply" aria-labelledby="supply-h">
+    <div class="wrap">
+      <h2 id="supply-h">{h.supply.heading}</h2>
+      <div class="supply__paths">
+        <article class="supply__path">
+          <h3>{h.supply.importers.title}</h3>
+          <p>{h.supply.importers.text}</p>
+          <a class="btn" href={`${path('quote', lang)}?want=container`} data-event="Quote click" data-event-from="importers">{h.supply.importers.button}</a>
+        </article>
+        <article class="supply__path">
+          <h3>{h.supply.exporters.title}</h3>
+          <p>{h.supply.exporters.text}</p>
+          <a class="btn btn--secondary" href={`${path('quote', lang)}?want=truckload`} data-event="Quote click" data-event-from="exporters">{h.supply.exporters.button}</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. From farm to container (short) -->
+  <section class="section process" aria-labelledby="process-h">
+    <div class="wrap">
+      <div class="process__head">
+        <h2 id="process-h">{h.process.heading}</h2>
+        <a class="link-arrow" href={path('quality', lang)}>
+          {c.ui.qualityLink}
+          <Icon name="arrow" />
+        </a>
+      </div>
+      <Steps variant="row" steps={shortSteps(lang).map((title) => ({ title }))} />
+    </div>
+  </section>
+
+  <!-- 6. Guides from the Articles section -->
+  <LatestGuides lang={lang} />
+
+  <!-- 7. Final call to action -->
+  <NextStep lang={lang} />
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: var(--s-5) var(--section); overflow-x: clip; }
+  .hero__grid { display: grid; gap: var(--s-6); align-items: center; }
+  .hero__text { display: grid; gap: var(--s-3); max-width: 36rem; }
+  .hero__tagline {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--c-leaf);
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .hero__tagline::before {
+    content: '';
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+  }
+  .hero h1 { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); line-height: 1.12; }
+  .hero .btn-row { margin-top: var(--s-1); }
+
+  .hero__visual { position: relative; padding-bottom: var(--s-8); }
+  .hero__photo {
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--c-hibiscus);
+    aspect-ratio: 4 / 5;
+    max-height: 34rem;
+    margin-left: auto;
+    width: min(100%, 30rem);
+  }
+  .hero__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero__visual :global(.hero__tag) { position: absolute; left: 0; bottom: 0; }
+
+  @media (min-width: 64rem) {
+    .hero { padding-top: var(--s-8); }
+    .hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s-8); }
+    .hero__visual { padding-bottom: 0; padding-left: var(--s-6); }
+    .hero__photo { width: 100%; }
+    .hero__visual :global(.hero__tag) { left: calc(-1 * var(--s-4)); bottom: var(--s-6); }
+  }
+
+  /* Product */
+  .product__grid { display: grid; gap: var(--s-6); align-items: center; }
+  .product__photo { border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; max-width: 30rem; background: var(--c-hibiscus); }
+  .product__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .product__text { max-width: 36rem; }
+  @media (min-width: 64rem) {
+    .product__grid { grid-template-columns: 5fr 6fr; gap: var(--s-12); }
+  }
+
+  /* Supply paths */
+  .supply__paths {
+    display: grid;
+    margin-top: var(--s-5);
+    border-top: 2px solid var(--c-hibiscus);
+  }
+  .supply__path {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+    padding-block: var(--s-4);
+  }
+  .supply__path + .supply__path { border-top: 1px solid var(--c-line); }
+  .supply__path p { max-width: 30rem; }
+  .supply__path .btn { margin-top: var(--s-1); }
+  @media (min-width: 48rem) {
+    .supply__paths { grid-template-columns: 1fr 1fr; }
+    .supply__path { padding-right: var(--s-6); }
+    .supply__path + .supply__path { border-top: 0; border-left: 1px solid var(--c-line); padding-left: var(--s-6); }
+  }
+
+  /* Process */
+  .process__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin-bottom: var(--s-5);
+  }
+</style>

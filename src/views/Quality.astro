@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHead from '../components/PageHead.astro';
+import Steps from '../components/Steps.astro';
+import NextStep from '../components/NextStep.astro';
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n';
+import { fullSteps } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const q = c.quality;
+const exp = site.directExport;
+const docs = exp ? q.docs : q.supplyDocs;
+---
+
+<Base lang={lang} page="quality" title={c.seo.quality.title} description={c.seo.quality.description}>
+  <PageHead title={exp ? q.heading : q.headingSupply}>
+    <p class="lede">{exp ? q.intro : q.introSupply}</p>
+  </PageHead>
+
+  <section class="section" aria-label={exp ? q.heading : q.headingSupply}>
+    <div class="wrap quality">
+      <Steps steps={fullSteps(lang)} />
+
+      <aside class="docs" aria-labelledby="docs-h">
+        <h2 id="docs-h">{exp ? q.docsHeading : q.supplyDocsHeading}</h2>
+        <ul class="docs__list">
+          {docs.map((d) => (
+            <li>
+              <Icon name="document" size={20} />
+              <span>{d}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="docs__terms">
+          <h3>{q.paymentHeading}</h3>
+          <p>{q.payment}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <NextStep lang={lang} />
+</Base>
+
+<style>
+  .quality { display: grid; gap: var(--s-8); }
+  @media (min-width: 64rem) {
+    .quality { grid-template-columns: 7fr 5fr; gap: var(--s-10); align-items: start; }
+  }
+  .docs {
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-top: 4px solid var(--c-hibiscus);
+    border-radius: var(--radius);
+    padding: var(--s-4);
+  }
+  @media (min-width: 64rem) { .docs { position: sticky; top: 6rem; } }
+  .docs h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+  .docs__list { list-style: none; padding: 0; margin-top: var(--s-2); }
+  .docs__list li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding-block: 0.75rem;
+    border-bottom: 1px dashed var(--c-line);
+  }
+  .docs__list :global(svg) { color: var(--c-leaf); flex: none; margin-top: 0.1875rem; }
+  .docs__terms { margin-top: var(--s-4); }
+  .docs__terms h3 { font-size: 1.0625rem; color: var(--c-charcoal); }
+  .docs__terms p { margin-top: 0.25rem; color: var(--c-stone); }
+</style>

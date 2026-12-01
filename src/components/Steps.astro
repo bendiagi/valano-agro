@@ -1,0 +1,97 @@
+---
+/**
+ * Process steps: numbered Hibiscus Red circles, step name, one sentence (brief).
+ * The numbers carry real order here, so they earn their place.
+ * `variant="row"` = short horizontal version for the home page.
+ */
+interface Step {
+  title: string;
+  text?: string;
+}
+interface Props {
+  steps: Step[];
+  variant?: 'row' | 'list';
+}
+const { steps, variant = 'list' } = Astro.props;
+---
+
+<ol class:list={['steps', `steps--${variant}`]} style={`--count: ${steps.length}`}>
+  {steps.map((s, i) => (
+    <li class="steps__item" style={`--i: ${i}`}>
+      <span class="steps__num" aria-hidden="true">{i + 1}</span>
+      <div class="steps__body">
+        {s.text ? (
+          <p>
+            <strong>{s.title}</strong> {s.text}
+          </p>
+        ) : (
+          <p class="steps__title">{s.title}</p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps { list-style: none; padding: 0; position: relative; }
+  .steps__num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c-hibiscus);
+    color: var(--c-white);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 6px var(--steps-bg, var(--c-sun));
+  }
+  .steps__title { font-family: var(--font-head); font-weight: 700; color: var(--c-charcoal); font-size: 1.0625rem; }
+  .steps strong { font-family: var(--font-head); color: var(--c-hibiscus); }
+
+  /* List: vertical with a connecting rule */
+  .steps--list .steps__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--s-3);
+    padding-bottom: var(--s-5);
+    position: relative;
+  }
+  .steps--list .steps__item:last-child { padding-bottom: 0; }
+  .steps--list .steps__item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.25rem - 1px);
+    top: 2.5rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--c-line);
+  }
+  .steps--list .steps__body { padding-top: 0.5rem; max-width: 40rem; }
+
+  /* Row: compact; vertical on mobile, horizontal from tablet */
+  .steps--row { display: grid; gap: var(--s-2); }
+  .steps--row .steps__item { display: flex; align-items: center; gap: var(--s-2); }
+  @media (min-width: 48rem) {
+    .steps--row { grid-template-columns: repeat(var(--count), 1fr); gap: var(--s-2); }
+    .steps--row .steps__item { flex-direction: column; align-items: flex-start; gap: var(--s-2); position: relative; }
+    .steps--row .steps__item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: calc(1.25rem - 1px);
+      left: 2.5rem;
+      right: calc(-1 * var(--s-2));
+      height: 2px;
+      background: var(--c-line);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .steps__item { animation: step-in var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i) * 80ms); animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes step-in { from { opacity: 0.001; transform: translateY(10px); } }
+  }
+</style>

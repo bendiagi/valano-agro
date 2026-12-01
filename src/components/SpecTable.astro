@@ -1,0 +1,81 @@
+---
+/** Two-column spec table (measure, limit), thin Line borders, note underneath (brief). */
+import { t, type Lang } from '../i18n';
+import { specRows } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  rows?: number;
+  showNote?: boolean;
+  captionVisible?: boolean;
+}
+const { lang, rows, showNote = true, captionVisible = false } = Astro.props;
+const c = t(lang).hibiscus;
+const data = rows ? specRows(lang).slice(0, rows) : specRows(lang);
+---
+
+<div class="spec">
+  <table class="spec__table">
+    <caption class:list={[!captionVisible && 'visually-hidden', 'spec__caption']}>{c.specCaption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{c.specCols.measure}</th>
+        <th scope="col">{c.specCols.limit}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {data.map((r) => (
+        <tr>
+          <th scope="row">{r.measure}</th>
+          <td class="num">{r.limit}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {showNote && <p class="spec__note">{c.specNote}</p>}
+</div>
+
+<style>
+  .spec__table {
+    width: 100%;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+  .spec__caption {
+    text-align: left;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--c-hibiscus);
+    padding-bottom: var(--s-1);
+  }
+  .spec__table th,
+  .spec__table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .spec__table tbody tr:last-child th,
+  .spec__table tbody tr:last-child td { border-bottom: 0; }
+  .spec__table thead th {
+    background: var(--c-pink);
+    color: var(--c-hibiscus);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    letter-spacing: 0.01em;
+  }
+  .spec__table tbody th { font-weight: 500; color: var(--c-charcoal); width: 45%; }
+  .spec__table td { color: var(--c-charcoal); }
+  .spec__note {
+    margin-top: var(--s-2);
+    color: var(--c-charcoal);
+    font-weight: 500;
+  }
+</style>

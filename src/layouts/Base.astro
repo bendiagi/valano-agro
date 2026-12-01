@@ -1,0 +1,159 @@
+---
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import { t, routes, langs, type Lang, type PageKey } from '../i18n';
+import { photos, photoUrl } from '../lib/photos';
+
+interface Props {
+  lang: Lang;
+  page: PageKey | 'notFound';
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  /** Plain layout for printable pages (profile, spec sheet) */
+  print?: boolean;
+  /** Posts: their own address and language versions (instead of the page's) */
+  canonicalPath?: string;
+  alternates?: { lang: Lang; path: string }[];
+  /** Where the EN | ES switch goes when the page has no version in the other language */
+  langSwitchHref?: string;
+  article?: { published: string; modified: string; section: string; tags: string[] };
+  jsonLd?: Record<string, unknown>[];
+}
+const { lang, page, title, description, noindex = false, print = false, canonicalPath, alternates, langSwitchHref, article, jsonLd = [] } = Astro.props;
+const c = t(lang);
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const canonical = canonicalPath ? abs(canonicalPath) : page === 'notFound' ? undefined : abs(routes[page][lang]);
+const altLinks =
+  alternates ??
+  (page === 'notFound' ? [] : langs.map((l) => ({ lang: l, path: routes[page][l] })));
+const xDefault = altLinks.find((a) => a.lang === 'en') ?? altLinks[0];
+const ogImage = photoUrl(photos.pileTop, 1200, [1200, 630]);
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': abs('/#org'),
+  name: 'Valano Agro',
+  url: abs(routes.home.en),
+  logo: abs('/favicon.svg'),
+  description: t('en').meta.oneLine,
+};
+const ld = [orgLd, ...jsonLd];
+
+// Placeholders are highlighted on every build except Vercel production.
+const showPlaceholders = process.env.VERCEL_ENV !== 'production';
+const plausible = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+---
+
+<!doctype html>
+<html lang={c.meta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {altLinks.map((a) => <link rel="alternate" hreflang={a.lang} href={abs(a.path)} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={abs(xDefault.path)} />}
+    <link rel="alternate" type="application/rss+xml" title="Valano Agro: news and articles" href="/en/feed.xml" />
+
+    <meta name="theme-color" content="#7A1F2B" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content="Valano Agro" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={c.meta.locale} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && (
+      <>
+        <meta property="article:published_time" content={article.published} />
+        <meta property="article:modified_time" content={article.modified} />
+        <meta property="article:section" content={article.section} />
+        {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+      </>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : { '@context': 'https://schema.org', '@graph': ld.map(({ ['@context']: _, ...rest }) => rest) })} />
+
+    {plausible && <script defer data-domain={plausible} src="https://plausible.io/js/script.tagged-events.js" />}
+  </head>
+  <body class:list={[print && 'is-print']}>
+    <a class="skip-link no-print" href="#main">{c.ui.skip}</a>
+    {!print && <Header lang={lang} page={page} switchHref={langSwitchHref} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!print && <Footer lang={lang} />}
+    {!print && <ActionBar lang={lang} page={page} />}
+
+    {showPlaceholders && (
+      <script is:inline define:vars={{ note: c.ui.placeholderNote }}>
+        (() => {
+          const re = /\[[^\]\n]{1,160}\]/g;
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const hits = [];
+          while (walker.nextNode()) {
+            const n = walker.currentNode;
+            if (n.parentElement?.closest('script, style, mark.ph')) continue;
+            if (re.test(n.nodeValue)) hits.push(n);
+            re.lastIndex = 0;
+          }
+          for (const n of hits) {
+            const frag = document.createDocumentFragment();
+            let last = 0;
+            n.nodeValue.replace(re, (m, i) => {
+              frag.append(n.nodeValue.slice(last, i));
+              const mark = document.createElement('mark');
+              mark.className = 'ph';
+              mark.textContent = m;
+              frag.append(mark);
+              last = i + m.length;
+              return m;
+            });
+            frag.append(n.nodeValue.slice(last));
+            n.replaceWith(frag);
+          }
+          if (hits.length) console.info(`[preview] ${hits.length} placeholder(s) on this page. ${note}`);
+        })();
+      </script>
+    )}
+
+    <script>
+      // Analytics events (Plausible, cookieless). Records which language each click came from.
+      document.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest<HTMLElement>('[data-event]');
+        const plausible = (window as unknown as { plausible?: (n: string, o?: object) => void }).plausible;
+        if (!el || !plausible) return;
+        plausible(el.dataset.event!, { props: { lang: document.documentElement.lang, from: el.dataset.eventFrom ?? '' } });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: var(--s-2);
+    top: -4rem;
+    z-index: var(--z-skip);
+    padding: 0.75rem 1rem;
+    background: var(--c-hibiscus);
+    color: var(--c-white);
+    font-weight: 600;
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+  .skip-link:focus { top: var(--s-2); color: var(--c-white); }
+  main:focus { outline: none; }
+</style>

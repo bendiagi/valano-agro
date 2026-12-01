@@ -1,0 +1,124 @@
+---
+/** Two-page exporter profile (brief: "Exporter profile PDF"). Visitors save it as PDF from the browser. */
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import PrintSheet from '../components/PrintSheet.astro';
+import SpecTable from '../components/SpecTable.astro';
+import { site, isSet } from '../config/site';
+import { t, fill, type Lang } from '../i18n';
+import { promises, supplyDetails, fullSteps } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const p = c.profile;
+const r = site.registrations;
+const exp = site.directExport;
+const dated = fill(p.dated, {
+  date: new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-MX', { dateStyle: 'long' }).format(new Date()),
+});
+const reg = (v: string) => (isSet(v) ? v : p.company.pending);
+const docs = exp ? c.quality.docs : c.quality.supplyDocs;
+---
+
+<Base lang={lang} page="profile" title={c.seo.profile.title} description={c.seo.profile.description} print noindex>
+  <PrintSheet lang={lang} back="home" backLabel={c.nav.home}>
+    <article class="sheet" aria-labelledby="p1-h">
+      <header class="sheet__head">
+        <Logo />
+        <p class="tagline">{c.meta.tagline}</p>
+      </header>
+      <div>
+        <h1 id="p1-h">{p.heading}</h1>
+        <p class="sub">{p.page1}</p>
+        <p class="one">{c.meta.oneLine}</p>
+      </div>
+
+      <section>
+        <h2>{c.promises.heading}</h2>
+        <ul class="plain promises-mini">
+          {promises(lang).map((x) => (
+            <li><Icon name={x.icon} size={18} /><span><strong>{x.title}</strong> {x.text}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="cols">
+        <section>
+          <h2>{c.hibiscus.specHeading}</h2>
+          <p class="grade">{c.hibiscus.grades[0]}</p>
+          <SpecTable lang={lang} showNote={false} />
+        </section>
+        <section>
+          <h2>{c.hibiscus.detailsHeading}</h2>
+          <dl class="kv">
+            {supplyDetails(lang).map((d) => (<><dt>{d.term}</dt><dd>{d.text}</dd></>))}
+          </dl>
+          <h2 class="contact-h">{p.contactHeading}</h2>
+          <dl class="kv">
+            <dt>{c.quote.aside.contactRole}</dt><dd>{site.contact.role[lang]}</dd>
+            <dt>{c.quote.aside.phone} / WhatsApp</dt><dd>{site.contact.phone} · {site.contact.whatsapp}</dd>
+            <dt>{c.quote.aside.email}</dt><dd>{site.contact.email}</dd>
+          </dl>
+        </section>
+      </div>
+
+      <footer class="sheet__foot"><span>{site.legalName}</span><span>{dated} · 1/2</span></footer>
+    </article>
+
+    <article class="sheet" aria-labelledby="p2-h">
+      <header class="sheet__head">
+        <Logo />
+        <p class="tagline">{c.meta.tagline}</p>
+      </header>
+      <h1 id="p2-h">{p.page2}</h1>
+      <dl class="kv">
+        <dt>{p.company.name}</dt><dd>{site.legalName}</dd>
+        <dt>{p.company.rc}</dt><dd>{reg(r.rcNumber)}</dd>
+        <dt>{p.company.address}</dt><dd>{site.contact.address}</dd>
+        {exp && <><dt>{p.company.nepc}</dt><dd>{reg(r.nepcNumber)}</dd></>}
+        {exp && <><dt>{p.company.naqs}</dt><dd>{reg(r.naqsNumber)}</dd></>}
+        {(exp || site.fumigatorEveryLoad) && <><dt>{p.company.fumigator}</dt><dd>{p.fumigatorValue}</dd></>}
+        <dt>{p.company.terms}</dt><dd>{c.quality.payment} {exp ? p.termsExport : p.termsSupply}</dd>
+        <dt>{p.company.bank}</dt><dd>{p.bankValue}</dd>
+      </dl>
+
+      <div class="cols">
+        <section>
+          <h2>{p.company.inspection}</h2>
+          <ol class="plain steps-mini">
+            {fullSteps(lang).map((s, i) => (<li><span class="n">{i + 1}</span><span><strong>{s.title}</strong> {s.text}</span></li>))}
+          </ol>
+        </section>
+        <section>
+          <h2>{exp ? p.company.documents : c.quality.supplyDocsHeading}</h2>
+          <ul class="plain">
+            {docs.map((d) => <li><Icon name="document" size={16} /> {d}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <footer class="sheet__foot"><span>{site.legalName}</span><span>{dated} · 2/2</span></footer>
+    </article>
+  </PrintSheet>
+</Base>
+
+<style>
+  .sub { font-family: var(--font-head); font-weight: 600; color: var(--c-stone); margin-top: 1mm; }
+  .one { margin-top: 3mm; font-size: 11.5pt; max-width: 150mm; }
+  .promises-mini { margin-top: 2mm; }
+  .promises-mini li, .sheet .plain li { display: flex; gap: 2.5mm; align-items: flex-start; }
+  .promises-mini :global(svg), .sheet .plain :global(svg) { color: var(--c-hibiscus); flex: none; margin-top: 0.6mm; }
+  .grade { margin: 1mm 0 3mm; }
+  .contact-h { margin-top: 5mm; }
+  .sheet dl.kv { margin-top: 2mm; }
+  .steps-mini .n {
+    display: inline-grid; place-items: center; flex: none;
+    width: 6mm; height: 6mm; border-radius: 50%;
+    background: var(--c-hibiscus); color: var(--c-white);
+    font-family: var(--font-head); font-weight: 700; font-size: 8.5pt;
+  }
+  .steps-mini strong { color: var(--c-hibiscus); font-family: var(--font-head); }
+  .sheet h2 + .plain { margin-top: 2mm; }
+</style>

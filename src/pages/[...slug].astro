@@ -1,0 +1,46 @@
+---
+/**
+ * Every page in both languages. Addresses come from src/i18n/routes.ts,
+ * so the English and Spanish slugs can differ (hibiscus / flor-de-jamaica).
+ * News and articles come from src/content/posts (see src/content.config.ts).
+ */
+import type { GetStaticPaths } from 'astro';
+import { routes, langs, type PageKey, type Lang } from '../i18n';
+import { allPosts, postPath, type Post as PostEntry } from '../lib/posts';
+import Home from '../views/Home.astro';
+import Hibiscus from '../views/Hibiscus.astro';
+import Quality from '../views/Quality.astro';
+import About from '../views/About.astro';
+import Quote from '../views/Quote.astro';
+import Sent from '../views/Sent.astro';
+import Privacy from '../views/Privacy.astro';
+import Profile from '../views/Profile.astro';
+import SpecSheet from '../views/SpecSheet.astro';
+import Journal from '../views/Journal.astro';
+import Post from '../views/Post.astro';
+
+export const getStaticPaths = (async () => {
+  const strip = (p: string) => p.replace(/^\/|\/$/g, '');
+  const pages = (Object.keys(routes) as PageKey[]).flatMap((page) =>
+    langs.map((lang) => ({ params: { slug: strip(routes[page][lang]) }, props: { page, lang } as Props })),
+  );
+  const posts = (await allPosts()).map((post) => ({ params: { slug: strip(postPath(post)) }, props: { post } as Props }));
+  return [...pages, ...posts];
+}) satisfies GetStaticPaths;
+
+type Props = { page: PageKey; lang: Lang; post?: undefined } | { post: PostEntry; page?: undefined; lang?: undefined };
+
+const props = Astro.props as Props;
+const views = { home: Home, hibiscus: Hibiscus, quality: Quality, about: About, quote: Quote, sent: Sent, privacy: Privacy, profile: Profile, specSheet: SpecSheet };
+---
+
+{props.post ? (
+  <Post post={props.post} />
+) : props.page === 'news' || props.page === 'articles' ? (
+  <Journal lang={props.lang} section={props.page} />
+) : (
+  (() => {
+    const View = views[props.page as keyof typeof views];
+    return <View lang={props.lang} />;
+  })()
+)}

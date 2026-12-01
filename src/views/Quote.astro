@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n';
+import { whatsappHref, telHref, mailHref, officeHours } from '../lib/contact';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const q = c.quote;
+const a = q.aside;
+const hours = officeHours(lang);
+const wa = whatsappHref(lang);
+const external = wa.startsWith('https://');
+const tel = telHref();
+const mail = mailHref();
+---
+
+<Base lang={lang} page="quote" title={c.seo.quote.title} description={c.seo.quote.description}>
+  <section class="section quote" aria-labelledby="quote-h">
+    <div class="wrap quote__grid">
+      <div class="quote__main">
+        <h1 id="quote-h" class="rise">{q.heading}</h1>
+        <p class="lede rise" style="--delay: 60ms">{q.text}</p>
+        <div class="quote__form">
+          <QuoteForm lang={lang} />
+        </div>
+      </div>
+
+      <aside class="contact" id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h">{a.heading}</h2>
+        <p class="contact__role">{a.contactRole}: <strong>{site.contact.role[lang]}</strong></p>
+        <a class="btn contact__wa" href={wa} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} data-event="WhatsApp click" data-event-from="quote-aside">
+          <Icon name="whatsapp" />
+          {c.ui.chatWhatsApp}
+        </a>
+        <dl class="contact__list">
+          <div>
+            <dt><Icon name="phone" size={20} />{a.phone}</dt>
+            <dd>{tel ? <a href={tel}>{site.contact.phone}</a> : site.contact.phone}</dd>
+          </div>
+          <div>
+            <dt><Icon name="mail" size={20} />{a.email}</dt>
+            <dd>{mail ? <a href={mail}>{site.contact.email}</a> : site.contact.email}</dd>
+          </div>
+          <div>
+            <dt><Icon name="clock" size={20} />{a.hours}</dt>
+            <dd>
+              <span class="contact__days">{hours.days}</span>
+              <span class="contact__tz num">{a.lagos} <b>{hours.lagos}</b></span>
+              <span class="contact__tz num">{a.mexico} <b>{hours.mexico}</b></span>
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .quote { padding-top: var(--s-5); }
+  .quote__grid { display: grid; gap: var(--s-8); }
+  .quote__main { display: grid; gap: var(--s-2); max-width: 46rem; }
+  .quote__form { margin-top: var(--s-3); }
+  @media (min-width: 64rem) {
+    .quote { padding-top: var(--s-8); }
+    .quote__grid { grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); gap: var(--s-10); align-items: start; }
+  }
+
+  .contact {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-4);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-top: 4px solid var(--c-hibiscus);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 64rem) { .contact { position: sticky; top: 6rem; } }
+  .contact h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+  .contact__role { color: var(--c-stone); }
+  .contact__role strong { color: var(--c-charcoal); }
+  .contact__wa { width: 100%; }
+  .contact__list { display: grid; margin-top: var(--s-1); }
+  .contact__list > div { display: grid; gap: 0.25rem; padding-block: var(--s-2); border-top: 1px solid var(--c-line); }
+  .contact__list dt { display: flex; gap: 0.5rem; align-items: center; color: var(--c-stone); font-size: var(--fs-small); }
+  .contact__list dt :global(svg) { color: var(--c-hibiscus); }
+  .contact__list dd { font-weight: 500; overflow-wrap: anywhere; }
+  .contact__days { display: block; }
+  .contact__tz { display: flex; justify-content: space-between; gap: var(--s-2); font-weight: 400; }
+  .contact__tz b { font-weight: 600; }
+</style>

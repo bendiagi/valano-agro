@@ -1,0 +1,56 @@
+---
+/** Three guides from the Articles section, for the home page. */
+import Icon from './Icon.astro';
+import PostMeta from './PostMeta.astro';
+import { t, path, type Lang } from '../i18n';
+import { listFor, postPath } from '../lib/posts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const j = t(lang).journal;
+const all = await listFor('article', lang);
+const guides = [...all.filter((p) => p.data.featured), ...all.filter((p) => !p.data.featured)].slice(0, 3);
+---
+
+{guides.length > 0 && (
+  <section class="section band-white guides" aria-labelledby="guides-h">
+    <div class="wrap">
+      <div class="guides__head">
+        <div>
+          <h2 id="guides-h">{j.homeHeading}</h2>
+          <p class="guides__text">{j.homeText}</p>
+        </div>
+        <a class="link-arrow" href={path('articles', lang)}>
+          {j.allArticles}
+          <Icon name="arrow" />
+        </a>
+      </div>
+      <ul class="guides__list" role="list">
+        {guides.map((p) => (
+          <li>
+            <PostMeta post={p} lang={lang} />
+            <a class="guides__title" href={postPath(p)} lang={p.data.lang}>{p.data.title}</a>
+            <p class="guides__desc" lang={p.data.lang}>{p.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .guides__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-5); }
+  .guides__text { margin-top: var(--s-1); max-width: 36rem; color: var(--c-stone); }
+  .guides__list { list-style: none; padding: 0; display: grid; gap: var(--s-5); }
+  .guides__list li { display: grid; gap: 0.625rem; align-content: start; padding-top: var(--s-2); border-top: 2px solid var(--c-hibiscus); }
+  .guides__title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    text-decoration: none;
+  }
+  .guides__title:hover { text-decoration: underline; }
+  .guides__desc { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--c-charcoal); }
+  @media (min-width: 48rem) { .guides__list { grid-template-columns: repeat(3, 1fr); gap: var(--s-4); } }
+</style>

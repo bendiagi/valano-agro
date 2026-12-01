@@ -1,0 +1,43 @@
+---
+import { t, path, type Lang } from '../i18n';
+
+interface Props { lang: Lang; current: 'news' | 'articles' }
+const { lang, current } = Astro.props;
+const c = t(lang).journal;
+const tabs = [
+  { key: 'news' as const, label: c.news.heading },
+  { key: 'articles' as const, label: c.articles.heading },
+];
+---
+
+<nav class="jtabs" aria-label={c.sectionsLabel}>
+  {tabs.map((tab) => (
+    <a href={path(tab.key, lang)} aria-current={tab.key === current ? 'page' : undefined}>{tab.label}</a>
+  ))}
+</nav>
+
+<style>
+  .jtabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-top: var(--s-3);
+    border: 1px solid var(--c-line);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--c-white);
+  }
+  .jtabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: 1.125rem;
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--c-charcoal);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .jtabs a:hover { color: var(--c-hibiscus); background: color-mix(in srgb, var(--c-pink) 55%, transparent); }
+  .jtabs a[aria-current='page'] { background: var(--c-hibiscus); color: var(--c-white); }
+</style>

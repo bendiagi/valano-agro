@@ -1,0 +1,37 @@
+---
+/** Label · date · reading time, used on listings and post pages. */
+import { t, fill, type Lang } from '../i18n';
+import { formatDate, isoDate, readingMinutes, type Post } from '../lib/posts';
+
+interface Props { post: Post; lang: Lang; class?: string }
+const { post, lang, class: className } = Astro.props;
+const c = t(lang).journal;
+const d = post.data;
+const label = c.labels[d.label ?? (d.kind === 'news' ? 'news' : 'guide')];
+---
+
+<p class:list={['pmeta', className]}>
+  <span class="pmeta__label">{label}</span>
+  <time datetime={isoDate(d.date)}>{formatDate(d.date, lang)}</time>
+  <span class="num">{fill(c.minRead, { n: readingMinutes(post.body) })}</span>
+  {d.lang !== lang && <span class="pmeta__lang" lang={lang}>{c.inEnglish}</span>}
+</p>
+
+<style>
+  .pmeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    color: var(--c-stone);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+  }
+  .pmeta > * + *::before { content: '·'; margin-right: 0.75rem; color: var(--c-line); }
+  .pmeta__label {
+    color: var(--c-hibiscus);
+    font-family: var(--font-head);
+    font-weight: 700;
+  }
+  .pmeta__lang { color: var(--c-leaf); font-weight: 600; }
+</style>

@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import { site, isSet } from '../config/site';
+import { t, path, type Lang, type PageKey } from '../i18n';
+import { mailHref, telHref, whatsappHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t(lang);
+const year = new Date().getFullYear();
+const pages: PageKey[] = ['home', 'hibiscus', 'quality', 'about', 'news', 'articles', 'quote', 'privacy'];
+const { rcNumber } = site.registrations;
+---
+
+<footer class="site-footer band-red no-print">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      <Logo tone="white" />
+      <p class="site-footer__tag">{c.meta.tagline}</p>
+      <p class="site-footer__one">{c.meta.oneLine}</p>
+    </div>
+
+    <nav aria-label={c.ui.mainNav} class="site-footer__nav">
+      <ul>
+        {pages.map((key) => <li><a href={path(key, lang)}>{c.nav[key as keyof typeof c.nav]}</a></li>)}
+      </ul>
+    </nav>
+
+    <ul class="site-footer__contact">
+      <li><a href={telHref() ?? `${path('quote', lang)}#contact`}>{site.contact.phone}</a></li>
+      <li><a href={whatsappHref(lang)} data-event="WhatsApp click" data-event-from="footer">WhatsApp</a></li>
+      <li><a href={mailHref() ?? `${path('quote', lang)}#contact`}>{site.contact.email}</a></li>
+      {isSet(site.contact.linkedin) && <li><a href={site.contact.linkedin}>LinkedIn</a></li>}
+    </ul>
+  </div>
+
+  <div class="wrap site-footer__legal">
+    <p>
+      © {year} {site.legalName}
+      {isSet(rcNumber) && <> · RC {rcNumber}</>}
+      {' · '}{site.contact.address}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: var(--s-8) var(--s-4); }
+  .site-footer__grid {
+    display: grid;
+    gap: var(--s-5);
+    grid-template-columns: 1fr;
+  }
+  .site-footer__tag {
+    margin-top: var(--s-3);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: -0.01em;
+  }
+  .site-footer__one { margin-top: var(--s-1); color: var(--c-pink); max-width: 30rem; }
+  .site-footer ul { list-style: none; padding: 0; }
+  .site-footer__nav a,
+  .site-footer__contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    text-decoration-color: color-mix(in srgb, var(--c-white) 45%, transparent);
+  }
+  .site-footer a:hover { color: var(--c-pink); text-decoration-color: currentColor; }
+  .site-footer__legal {
+    margin-top: var(--s-6);
+    padding-top: var(--s-3);
+    border-top: 1px solid color-mix(in srgb, var(--c-white) 25%, transparent);
+    color: var(--c-pink);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+  }
+  @media (min-width: 48rem) {
+    .site-footer__grid { grid-template-columns: 2fr 1fr 1fr; }
+  }
+  /* Room for the mobile action bar */
+  @media (max-width: 63.99rem) {
+    .site-footer { padding-bottom: calc(var(--s-4) + 5rem); }
+  }
+</style>

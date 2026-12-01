@@ -1,0 +1,86 @@
+---
+/** A4 sheet wrapper with a screen-only toolbar (Save as PDF, back link). */
+import Icon from './Icon.astro';
+import { t, path, type Lang, type PageKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  back: PageKey;
+  backLabel: string;
+}
+const { lang, back, backLabel } = Astro.props;
+const c = t(lang);
+---
+
+<div class="print-bar no-print">
+  <div class="wrap print-bar__inner">
+    <a class="link-arrow print-bar__back" href={path(back, lang)}>
+      <span aria-hidden="true">←</span>
+      {c.ui.backTo} {backLabel}
+    </a>
+    <div class="print-bar__actions">
+      <span class="small muted">{c.ui.printHint}</span>
+      <button class="btn" type="button" data-print data-event="Print PDF">
+        <Icon name="download" />
+        {c.ui.printPdf}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="sheets">
+  <slot />
+</div>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style is:global>
+  @page { size: A4; margin: 14mm; }
+
+  .is-print { background: #e9e4de; }
+  .print-bar { background: var(--c-white); border-bottom: 1px solid var(--c-line); position: sticky; top: 0; z-index: var(--z-sticky); }
+  .print-bar__inner { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; min-height: 4.25rem; padding-block: var(--s-1); }
+  .print-bar__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+
+  .sheets { display: grid; gap: var(--s-4); justify-items: center; padding: var(--s-4) var(--s-2) var(--s-8); }
+  .sheet {
+    width: min(100%, 210mm);
+    min-height: 297mm;
+    background: var(--c-white);
+    box-shadow: 0 10px 30px -12px rgb(30 30 28 / 0.3);
+    padding: 16mm 15mm;
+    display: flex;
+    flex-direction: column;
+    gap: 7mm;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .sheet h1 { font-size: 22pt; line-height: 1.15; }
+  .sheet h2 { font-size: 13pt; line-height: 1.3; color: var(--c-hibiscus); }
+  .sheet__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; padding-bottom: 5mm; border-bottom: 2px solid var(--c-hibiscus); }
+  .sheet__head .tagline { font-family: var(--font-head); font-weight: 700; color: var(--c-leaf); text-align: right; }
+  .sheet__foot { margin-top: auto; padding-top: 4mm; border-top: 1px solid var(--c-line); display: flex; justify-content: space-between; color: var(--c-stone); font-size: 8.5pt; }
+  .sheet .spec__table th, .sheet .spec__table td { padding: 2.2mm 3mm; }
+  .sheet dl.kv { display: grid; grid-template-columns: 44mm 1fr; border-top: 1px solid var(--c-line); }
+  .sheet dl.kv > * { padding: 2.2mm 0; border-bottom: 1px solid var(--c-line); }
+  .sheet dl.kv dt { color: var(--c-stone); padding-right: 4mm; }
+  .sheet ul.plain { list-style: none; padding: 0; display: grid; gap: 1.6mm; }
+  .sheet .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  @media (max-width: 40rem) {
+    .sheet { padding: 8mm 6mm; min-height: 0; }
+    .sheet .cols { grid-template-columns: 1fr; }
+    .sheet dl.kv { grid-template-columns: 1fr; }
+    .sheet dl.kv dt { border-bottom: 0; padding-bottom: 0; }
+  }
+
+  @media print {
+    .is-print { background: none; }
+    .sheets { display: block; padding: 0; }
+    .sheet { width: auto; min-height: calc(297mm - 28mm); box-shadow: none; padding: 0; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tag, .rise { animation: none !important; }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+/**
+ * Line icons, 24 px grid, 2 px stroke (brief: simple line icons, Hibiscus Red or Leaf Green).
+ * Decorative by default; pass `label` to make one meaningful.
+ */
+interface Props {
+  name: keyof typeof paths;
+  label?: string;
+  class?: string;
+  size?: number;
+}
+const { name, label, class: className, size = 24 } = Astro.props;
+
+const paths = {
+  // Cleaned: a sieve with mesh
+  sieve: '<path d="M3 9h18"/><path d="M4 9a8 7 0 0 0 16 0"/><path d="M8.5 9v5.5M12 9v6.8M15.5 9v5.5"/><path d="M20.5 8.5 22 7"/>',
+  // Dry: water drop with a line through it
+  dry: '<path d="M12 3.5s-5.5 6.2-5.5 10.2a5.5 5.5 0 0 0 11 0C17.5 9.7 12 3.5 12 3.5z"/><path d="M4 4l16 16"/>',
+  // Pest-free: shield with check
+  shield: '<path d="M12 3l7.5 2.8v5.7c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V5.8z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>',
+  // Documented
+  document: '<path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4"/><path d="M9.5 12h6M9.5 15.5h6M9.5 8.5h2"/>',
+  // Reachable
+  phone: '<path d="M6.6 3.5h2.8l1.6 4.2-2 1.4a10.5 10.5 0 0 0 5.9 5.9l1.4-2 4.2 1.6v2.8a2 2 0 0 1-2.2 2A15.7 15.7 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+  whatsapp: '<path d="M3.6 20.4l1.2-4.1a8.6 8.6 0 1 1 3.1 3z"/><path d="M9.2 8.3c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .5-.2 1.1-.6 1.4-.6.5-1.4.6-2.2.3a8.3 8.3 0 0 1-5.3-5c-.3-.9-.2-1.9.1-2.7z" stroke-width="1.4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>',
+  paperclip: '<path d="M16.5 7.5l-7.3 7.3a2 2 0 0 0 2.8 2.8l7.6-7.6a4 4 0 0 0-5.7-5.7L6.3 12a6 6 0 0 0 8.5 8.5l5.7-5.7"/>',
+} as const;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  focusable="false"
+  set:html={paths[name]}
+/>

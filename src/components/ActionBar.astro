@@ -1,0 +1,106 @@
+---
+/**
+ * Desktop: fixed "Chat on WhatsApp" button, bottom right (Hibiscus Red, white icon; brief).
+ * Mobile and tablet: a fixed bottom bar with "Request a quote" and WhatsApp, so the quote
+ * button stays visible (brief: keep "Request a quote" visible on mobile).
+ */
+import Icon from './Icon.astro';
+import { t, path, type Lang, type PageKey } from '../i18n';
+import { whatsappHref } from '../lib/contact';
+
+interface Props {
+  lang: Lang;
+  page: PageKey | 'notFound';
+}
+const { lang, page } = Astro.props;
+const c = t(lang);
+const wa = whatsappHref(lang);
+const external = wa.startsWith('https://');
+---
+
+<a
+  class="wa-fab no-print"
+  href={wa}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  data-event="WhatsApp click"
+  data-event-from="floating"
+>
+  <Icon name="whatsapp" />
+  <span>{c.ui.chatWhatsApp}</span>
+  {external && <span class="visually-hidden">{c.ui.newTab}</span>}
+</a>
+
+<div class="action-bar no-print">
+  {page !== 'quote' && (
+    <a class="btn action-bar__quote" href={path('quote', lang)} data-event="Quote click" data-event-from="action-bar">
+      {c.ui.requestQuote}
+    </a>
+  )}
+  <a
+    class="btn btn--secondary action-bar__wa"
+    href={wa}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener' : undefined}
+    data-event="WhatsApp click"
+    data-event-from="action-bar"
+  >
+    <Icon name="whatsapp" />
+    <span>{c.ui.whatsappShort}</span>
+    {external && <span class="visually-hidden">{c.ui.newTab}</span>}
+  </a>
+</div>
+
+<style>
+  .wa-fab {
+    display: none;
+    position: fixed;
+    right: var(--s-3);
+    bottom: var(--s-3);
+    z-index: var(--z-fab);
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0 1.25rem 0 1rem;
+    border-radius: 999px;
+    background: var(--c-hibiscus);
+    color: var(--c-white);
+    font-family: var(--font-head);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 24px -10px rgb(122 31 43 / 0.6), 0 2px 6px rgb(30 30 28 / 0.15);
+    transition: background-color var(--dur-fast) ease, transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+    --focus: var(--c-charcoal);
+  }
+  .wa-fab svg { width: 1.5rem; height: 1.5rem; }
+  .wa-fab:hover {
+    background: var(--c-bright);
+    color: var(--c-white);
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px rgb(122 31 43 / 0.65), 0 2px 6px rgb(30 30 28 / 0.15);
+  }
+
+  .action-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-fab);
+    display: flex;
+    gap: var(--s-1);
+    padding: 0.625rem var(--gutter) calc(0.625rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--c-sun) 96%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--c-line);
+  }
+  .action-bar .btn { min-height: 48px; padding-inline: 1rem; }
+  .action-bar__quote { flex: 1; }
+  .action-bar__wa { flex: none; background: var(--c-white); }
+  .action-bar__wa:only-child { flex: 1; }
+
+  @media (min-width: 64rem) {
+    .wa-fab { display: inline-flex; }
+    .action-bar { display: none; }
+  }
+</style>

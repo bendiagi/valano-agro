@@ -1,0 +1,44 @@
+---
+/** Shown after a form post without JavaScript. With JavaScript the form shows its own success state. */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { t, path, type Lang } from '../i18n';
+import { whatsappHref } from '../lib/contact';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang);
+const s = c.quote.success;
+---
+
+<Base lang={lang} page="sent" title={c.seo.sent.title} description={c.seo.sent.description} noindex>
+  <section class="section">
+    <div class="wrap sent">
+      <p class="sent__icon" aria-hidden="true"><Icon name="check" size={32} /></p>
+      <h1>{s.heading}</h1>
+      <p class="lede">{s.textNoName}</p>
+      <p>{s.urgent}</p>
+      <div class="btn-row">
+        <a class="btn" href={whatsappHref(lang)} data-event="WhatsApp click" data-event-from="sent">
+          <Icon name="whatsapp" />
+          {c.ui.chatWhatsApp}
+        </a>
+        <a class="btn btn--secondary" href={path('home', lang)}>{c.notFound.home}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sent { display: grid; gap: var(--s-2); justify-items: start; max-width: 40rem; padding-block: var(--s-6); }
+  .sent__icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--c-leaf-tint);
+    color: var(--c-leaf);
+  }
+  .sent .btn-row { margin-top: var(--s-2); }
+</style>

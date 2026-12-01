@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+}
+const { title, id = 'page-h' } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="wrap page-head__inner">
+    <h1 id={id} class="rise">{title}</h1>
+    <div class="page-head__body rise" style="--delay: 80ms">
+      <slot />
+    </div>
+  </div>
+</header>
+
+<style>
+  .page-head { padding-block: var(--s-6) var(--s-5); border-bottom: 1px solid var(--c-line); }
+  .page-head__inner { display: grid; gap: var(--s-2); }
+  .page-head__body { max-width: 42rem; }
+  .page-head__body :global(p + p) { margin-top: var(--s-2); }
+  @media (min-width: 64rem) {
+    .page-head { padding-block: var(--s-10) var(--s-6); }
+    .page-head__inner { grid-template-columns: 5fr 7fr; gap: var(--s-8); align-items: end; }
+  }
+</style>
