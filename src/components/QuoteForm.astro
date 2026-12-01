@@ -11,6 +11,7 @@ import { t, fill, path, type Lang } from '../i18n';
 import { telHref, mailHref } from '../lib/contact';
 import { FILE_ACCEPT, FIELD_LIMITS } from '../lib/form';
 import { countryCodes } from '../lib/countries';
+import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -27,6 +28,14 @@ const countries = countryCodes
   .map((code) => ({ code, name: display.of(code) ?? code }))
   .sort((a, b) => collator.compare(a.name, b.name));
 const firstCountries = first.map((code) => ({ code, name: display.of(code) ?? code }));
+
+// Dial codes are worked out here at build time, so none of the phone library ships to the browser.
+const flag = (code: string) => String.fromCodePoint(...[...code].map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+const dialOf = (code: string) => getCountryCallingCode(code as CountryCode);
+const withDial = (list: { code: string; name: string }[]) =>
+  list.map((o) => ({ ...o, dial: dialOf(o.code), flag: flag(o.code) }));
+const firstDial = withDial(firstCountries);
+const allDial = withDial(countries);
 
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const tel = telHref();
@@ -100,7 +109,24 @@ const hint = (name: string) => `hint-${name}`;
       <div class="field" data-field="phone">
         <label for="phone">{f.phone}</label>
         <p class="field__hint" id={hint('phone')}>{f.phoneHint}</p>
-        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength={FIELD_LIMITS.phone} aria-describedby={`${hint('phone')} ${err('phone')}`} />
+        <div class="phone">
+          <div class="phone__code" data-phone-code>
+            <span class="phone__shown" aria-hidden="true" data-phone-shown>
+              <span class="phone__flag" data-phone-flag></span>
+              <span data-phone-dial>{f.phoneCodePlaceholder}</span>
+            </span>
+            <select id="phoneCountry" name="phoneCountry" autocomplete="tel-country-code" aria-label={f.phoneCode} aria-describedby={err('phone')}>
+              <option value="">{f.phoneCodePlaceholder}</option>
+              <optgroup label="—">
+                {firstDial.map((o) => <option value={o.code} data-dial={o.dial} data-flag={o.flag}>{o.flag} {o.name} (+{o.dial})</option>)}
+              </optgroup>
+              <optgroup label="A–Z">
+                {allDial.map((o) => <option value={o.code} data-dial={o.dial} data-flag={o.flag}>{o.flag} {o.name} (+{o.dial})</option>)}
+              </optgroup>
+            </select>
+          </div>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength={FIELD_LIMITS.phone} aria-describedby={`${hint('phone')} ${err('phone')}`} />
+        </div>
         <p class="field__error" id={err('phone')} hidden><Icon name="alert" size={18} /><span></span></p>
       </div>
 
@@ -190,7 +216,7 @@ const hint = (name: string) => `hint-${name}`;
 </div>
 
 <script>
-  import { checkField, type FieldName } from '../lib/form';
+  import { checkField, joinPhone, type FieldName } from '../lib/form';
 
   const root = document.querySelector<HTMLElement>('[data-quote-root]');
   const form = root?.querySelector<HTMLFormElement>('[data-quote-form]');
@@ -212,10 +238,39 @@ const hint = (name: string) => `hint-${name}`;
 
     const control = (name: FieldName) => form.elements.namedItem(name) as HTMLInputElement;
 
+    // Country-code picker: follows the Country field until the visitor picks a code themselves.
+    const countrySelect = form.elements.namedItem('country') as HTMLSelectElement;
+    const codeSelect = form.elements.namedItem('phoneCountry') as HTMLSelectElement;
+    const codeBox = form.querySelector<HTMLElement>('[data-phone-code]')!;
+    const shownFlag = form.querySelector<HTMLElement>('[data-phone-flag]')!;
+    const shownDial = form.querySelector<HTMLElement>('[data-phone-dial]')!;
+    const placeholder = shownDial.textContent ?? '';
+    let codeChosen = false;
+    const picked = () => codeSelect.selectedOptions[0];
+    const showCode = () => {
+      const o = picked();
+      shownFlag.textContent = o?.dataset.flag ?? '';
+      shownDial.textContent = o?.dataset.dial ? `+${o.dataset.dial}` : placeholder;
+      codeBox.classList.toggle('is-empty', !o?.dataset.dial);
+    };
+    codeBox.classList.add('is-enhanced');
+    showCode();
+    countrySelect.addEventListener('change', () => {
+      if (codeChosen && codeSelect.value) return;
+      codeSelect.value = countrySelect.value;
+      showCode();
+    });
+    codeSelect.addEventListener('change', () => {
+      codeChosen = true;
+      showCode();
+      if (control('phone').value.trim()) validate('phone');
+    });
+    const phoneValue = () => joinPhone(picked()?.dataset.dial ?? '', codeSelect.value, control('phone').value);
+
     const validate = (name: FieldName) => {
       const el = control(name);
       const file = name === 'file' ? el.files?.[0] ?? null : null;
-      const key = checkField(name, el.value, { limitMb: m.limitMb, file });
+      const key = checkField(name, name === 'phone' ? phoneValue() : el.value, { limitMb: m.limitMb, file });
       const box = form.querySelector<HTMLElement>(`#err-${name}`);
       const wrap = el.closest('.field');
       if (key) {
@@ -225,10 +280,12 @@ const hint = (name: string) => `hint-${name}`;
         }
         el.setAttribute('aria-invalid', 'true');
         wrap?.classList.add('is-invalid');
+        if (name === 'phone' && !codeSelect.value) codeSelect.setAttribute('aria-invalid', 'true');
       } else {
         if (box) box.hidden = true;
         el.removeAttribute('aria-invalid');
         wrap?.classList.remove('is-invalid');
+        if (name === 'phone') codeSelect.removeAttribute('aria-invalid');
       }
       return !key;
     };
@@ -271,7 +328,7 @@ const hint = (name: string) => `hint-${name}`;
       if (results.includes(false)) {
         summary.hidden = false;
         const firstBad = fields[results.indexOf(false)];
-        control(firstBad).focus();
+        (firstBad === 'phone' && !codeSelect.value && !control('phone').value.trim().startsWith('+') ? codeSelect : control(firstBad)).focus();
         return;
       }
       summary.hidden = true;
@@ -296,7 +353,7 @@ const hint = (name: string) => `hint-${name}`;
     });
 
     root.querySelector('[data-again]')?.addEventListener('click', () => {
-      const keep = ['name', 'company', 'country', 'phone', 'email'];
+      const keep = ['name', 'company', 'country', 'phoneCountry', 'phone', 'email'];
       [...form.elements].forEach((el) => {
         const input = el as HTMLInputElement;
         if (input.name && !keep.includes(input.name) && input.name !== 'lang') input.value = '';
@@ -346,6 +403,30 @@ const hint = (name: string) => `hint-${name}`;
     outline-offset: 1px;
     border-color: var(--c-hibiscus);
   }
+  .phone { display: flex; gap: 0.5rem; }
+  .phone input { flex: 1; min-width: 0; }
+  .phone__code { position: relative; flex: none; width: 7.5rem; }
+  .phone__shown { display: none; }
+  .phone__code.is-enhanced .phone__shown {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 2.25rem 0 0.875rem;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .phone__code.is-enhanced.is-empty .phone__shown { color: var(--c-stone); }
+  .phone__flag { font-size: 1.25rem; line-height: 1; }
+  .phone__flag:empty { display: none; }
+  /* The native select stays on top (keyboard, screen readers, mobile pickers); only its text is hidden. */
+  .phone__code.is-enhanced select { color: transparent; }
+  .phone__code.is-enhanced select option, .phone__code.is-enhanced select optgroup { color: var(--c-charcoal); }
+  @media (max-width: 22rem) { .phone__code { width: 6.5rem; } }
+
   .is-invalid input, .is-invalid select { border-color: var(--c-error); border-width: 2px; padding-inline: calc(0.875rem - 1px); }
 
   .file {

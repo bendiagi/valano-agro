@@ -9,7 +9,8 @@
 import type { APIRoute } from 'astro';
 import { site } from '../../config/site';
 import { routes, type Lang } from '../../i18n/routes';
-import { checkField, FIELD_LIMITS, type FieldName } from '../../lib/form';
+import { checkField, joinPhone, FIELD_LIMITS, type FieldName } from '../../lib/form';
+import { getCountryCallingCode, isSupportedCountry, type CountryCode } from 'libphonenumber-js';
 
 export const prerender = false;
 
@@ -20,6 +21,8 @@ const WANT_LABEL: Record<string, string> = {
   sample: 'Sample',
   container: 'Container',
   truckload: 'Truckload (Nigeria)',
+  inquiry: 'General inquiry',
+  partnership: 'Partnership proposal',
 };
 
 const str = (form: FormData, key: string, max: number) => String(form.get(key) ?? '').trim().slice(0, max);
@@ -64,7 +67,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     name: str(form, 'name', FIELD_LIMITS.name),
     company: str(form, 'company', FIELD_LIMITS.company),
     country: str(form, 'country', FIELD_LIMITS.country).toUpperCase(),
-    phone: str(form, 'phone', FIELD_LIMITS.phone),
+    phone: (() => {
+      const iso = str(form, 'phoneCountry', 2).toUpperCase();
+      const dial = isSupportedCountry(iso) ? getCountryCallingCode(iso as CountryCode) : '';
+      return joinPhone(dial, iso, str(form, 'phone', FIELD_LIMITS.phone));
+    })(),
     email: str(form, 'email', FIELD_LIMITS.email),
     want: str(form, 'want', 20),
     quantity: str(form, 'quantity', FIELD_LIMITS.quantity),
@@ -88,8 +95,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(data.country) ?? data.country;
   // Easy to scan in an inbox, e.g. "Quote request · Sample · Mexico · Acme SA · ES"
+  // Inquiries and partnership proposals aren't quote requests, so their subject leads with the type.
+  const isQuote = ['sample', 'container', 'truckload'].includes(data.want);
   const subject = [
-    'Quote request',
+    isQuote ? 'Quote request' : '',
     WANT_LABEL[data.want],
     data.quantity ? `${data.quantity} t` : '',
     countryName,
