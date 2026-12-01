@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import { site, isSet } from '../config/site';
 import { t, path, type Lang, type PageKey } from '../i18n';
-import { mailHref, telHref, whatsappHref } from '../lib/contact';
+import { mailHref, telHref } from '../lib/contact';
 
 interface Props {
   lang: Lang;
@@ -30,7 +30,6 @@ const { rcNumber } = site.registrations;
 
     <ul class="site-footer__contact">
       <li><a href={telHref() ?? `${path('quote', lang)}#contact`}>{site.contact.phone}</a></li>
-      <li><a href={whatsappHref(lang)} data-event="WhatsApp click" data-event-from="footer">WhatsApp</a></li>
       <li><a href={mailHref() ?? `${path('quote', lang)}#contact`}>{site.contact.email}</a></li>
       {isSet(site.contact.linkedin) && <li><a href={site.contact.linkedin}>LinkedIn</a></li>}
     </ul>

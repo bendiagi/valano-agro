@@ -2,7 +2,7 @@
 /** Final call to action. Every page ends with a next step (brief). */
 import Icon from './Icon.astro';
 import { t, path, type Lang } from '../i18n';
-import { whatsappHref } from '../lib/contact';
+import { mailHref } from '../lib/contact';
 
 interface Props {
   lang: Lang;
@@ -12,8 +12,7 @@ interface Props {
 }
 const c = t(Astro.props.lang);
 const { lang, heading = c.home.cta.heading, text = c.home.cta.text, showProfile = true } = Astro.props;
-const wa = whatsappHref(lang);
-const external = wa.startsWith('https://');
+const mail = mailHref();
 ---
 
 <section class="next band-pink" aria-labelledby="next-h">
@@ -24,10 +23,12 @@ const external = wa.startsWith('https://');
     </div>
     <div class="btn-row next__actions">
       <a class="btn" href={path('quote', lang)} data-event="Quote click" data-event-from="next-step">{c.ui.requestQuote}</a>
-      <a class="btn btn--secondary" href={wa} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} data-event="WhatsApp click" data-event-from="next-step">
-        <Icon name="whatsapp" />
-        {c.ui.chatWhatsApp}
-      </a>
+      {mail && (
+        <a class="btn btn--secondary" href={mail} data-event="Email click" data-event-from="next-step">
+          <Icon name="mail" />
+          {c.ui.emailUs}
+        </a>
+      )}
       {showProfile && (
         <a class="link-arrow next__profile" href={path('profile', lang)} data-event="Profile download">
           <Icon name="download" />

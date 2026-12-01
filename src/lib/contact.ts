@@ -1,12 +1,5 @@
 import { site, digits, isSet } from '../config/site';
-import { t, path, type Lang } from '../i18n';
-
-/** WhatsApp link with the brief's pre-filled message. Falls back to the quote page until the number is set. */
-export const whatsappHref = (lang: Lang) => {
-  const number = digits(site.contact.whatsapp);
-  if (!number) return `${path('quote', lang)}#contact`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(t(lang).quote.whatsappMessage)}`;
-};
+import type { Lang } from '../i18n';
 
 export const telHref = () => {
   const number = digits(site.contact.phone);

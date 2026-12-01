@@ -8,7 +8,7 @@
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { t, fill, path, type Lang } from '../i18n';
-import { whatsappHref } from '../lib/contact';
+import { telHref, mailHref } from '../lib/contact';
 import { FILE_ACCEPT, FIELD_LIMITS } from '../lib/form';
 import { countryCodes } from '../lib/countries';
 
@@ -29,7 +29,8 @@ const countries = countryCodes
 const firstCountries = first.map((code) => ({ code, name: display.of(code) ?? code }));
 
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
-const wa = whatsappHref(lang);
+const tel = telHref();
+const mail = mailHref() ?? `${path('quote', lang)}#contact`;
 
 const messages = {
   ...q.errors,
@@ -157,7 +158,7 @@ const hint = (name: string) => `hint-${name}`;
       <Icon name="alert" />
       <p>
         {q.errors.failed}:{' '}
-        <a href={wa} data-event="WhatsApp click" data-event-from="form-failed">{c.ui.chatWhatsApp}</a>
+        <a href={mail} data-event="Email click" data-event-from="form-failed">{site.contact.email}</a>
       </p>
     </div>
 
@@ -173,12 +174,14 @@ const hint = (name: string) => `hint-${name}`;
     <p class="success__icon" aria-hidden="true"><Icon name="check" size={28} /></p>
     <h2 tabindex="-1" data-success-heading>{q.success.heading}</h2>
     <p class="lede" data-success-text>{q.success.textNoName}</p>
-    <p>{q.success.urgent}</p>
+    <p>{fill(q.success.urgent, { phone: site.contact.phone })}</p>
     <div class="btn-row">
-      <a class="btn" href={wa} data-event="WhatsApp click" data-event-from="form-success">
-        <Icon name="whatsapp" />
-        {c.ui.chatWhatsApp}
-      </a>
+      {tel && (
+        <a class="btn" href={tel} data-event="Call click" data-event-from="form-success">
+          <Icon name="phone" />
+          {c.ui.callUs}
+        </a>
+      )}
       <button class="btn btn--secondary" type="button" data-again>{q.success.another}</button>
     </div>
   </div>

@@ -2,13 +2,15 @@
 /** Shown after a form post without JavaScript. With JavaScript the form shows its own success state. */
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { t, path, type Lang } from '../i18n';
-import { whatsappHref } from '../lib/contact';
+import { t, fill, path, type Lang } from '../i18n';
+import { telHref } from '../lib/contact';
+import { site } from '../config/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t(lang);
 const s = c.quote.success;
+const tel = telHref();
 ---
 
 <Base lang={lang} page="sent" title={c.seo.sent.title} description={c.seo.sent.description} noindex>
@@ -17,12 +19,14 @@ const s = c.quote.success;
       <p class="sent__icon" aria-hidden="true"><Icon name="check" size={32} /></p>
       <h1>{s.heading}</h1>
       <p class="lede">{s.textNoName}</p>
-      <p>{s.urgent}</p>
+      <p>{fill(s.urgent, { phone: site.contact.phone })}</p>
       <div class="btn-row">
-        <a class="btn" href={whatsappHref(lang)} data-event="WhatsApp click" data-event-from="sent">
-          <Icon name="whatsapp" />
-          {c.ui.chatWhatsApp}
-        </a>
+        {tel && (
+          <a class="btn" href={tel} data-event="Call click" data-event-from="sent">
+            <Icon name="phone" />
+            {c.ui.callUs}
+          </a>
+        )}
         <a class="btn btn--secondary" href={path('home', lang)}>{c.notFound.home}</a>
       </div>
     </div>

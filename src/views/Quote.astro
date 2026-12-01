@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import QuoteForm from '../components/QuoteForm.astro';
 import { site } from '../config/site';
 import { t, type Lang } from '../i18n';
-import { whatsappHref, telHref, mailHref, officeHours } from '../lib/contact';
+import { telHref, mailHref, officeHours } from '../lib/contact';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -12,8 +12,6 @@ const c = t(lang);
 const q = c.quote;
 const a = q.aside;
 const hours = officeHours(lang);
-const wa = whatsappHref(lang);
-const external = wa.startsWith('https://');
 const tel = telHref();
 const mail = mailHref();
 ---
@@ -32,10 +30,6 @@ const mail = mailHref();
       <aside class="contact" id="contact" aria-labelledby="contact-h">
         <h2 id="contact-h">{a.heading}</h2>
         <p class="contact__role">{a.contactRole}: <strong>{site.contact.role[lang]}</strong></p>
-        <a class="btn contact__wa" href={wa} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} data-event="WhatsApp click" data-event-from="quote-aside">
-          <Icon name="whatsapp" />
-          {c.ui.chatWhatsApp}
-        </a>
         <dl class="contact__list">
           <div>
             <dt><Icon name="phone" size={20} />{a.phone}</dt>
@@ -83,7 +77,6 @@ const mail = mailHref();
   .contact h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); }
   .contact__role { color: var(--c-stone); }
   .contact__role strong { color: var(--c-charcoal); }
-  .contact__wa { width: 100%; }
   .contact__list { display: grid; margin-top: var(--s-1); }
   .contact__list > div { display: grid; gap: 0.25rem; padding-block: var(--s-2); border-top: 1px solid var(--c-line); }
   .contact__list dt { display: flex; gap: 0.5rem; align-items: center; color: var(--c-stone); font-size: var(--fs-small); }

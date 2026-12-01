@@ -95,7 +95,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     `Name:          ${data.name}`,
     `Company:       ${data.company}`,
     `Country:       ${countryName}`,
-    `Phone/WhatsApp:${' '}${data.phone}`,
+    `Phone:         ${data.phone}`,
     `Email:         ${data.email}`,
     `Quantity (t):  ${data.quantity || '-'}`,
     `Destination:   ${data.destination || '-'}`,

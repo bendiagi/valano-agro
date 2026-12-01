@@ -29,12 +29,10 @@ export const site = {
   contact: {
     role: { en: 'Sales', es: 'Ventas' },
     /** International format, e.g. +234 800 000 0000 */
-    phone: '[phone]',
-    /** WhatsApp Business number, international format */
-    whatsapp: '[WhatsApp number]',
-    email: '[sales email]',
+    phone: '+234 708 419 9229',
+    email: 'contact@valanoagro.com',
     linkedin: '',
-    address: '[registered address]',
+    address: '8 Earl’s Court Road, Ikate, Lekki, Lagos, Nigeria',
   },
 
   /** Reply promise, in working hours. */
@@ -48,12 +46,17 @@ export const site = {
     closeLagos: 17,
   },
 
-  /** Standard spec limits. Fill each after agreeing limits with buyers and a lab. */
+  /**
+   * Standard spec limits (%), set to First Grade whole calyx in the Sudanese hibiscus
+   * standard SSMO 2003/2404: moisture max 10, impurities max 1, whole calyces min 95
+   * (so broken max 5), total ash max 10. Mexico's NMX-FF-115-SCFI-2010 and FAO
+   * guidance put the moisture ceiling at 12%, so 10% leaves a margin.
+   */
   spec: {
-    moistureMax: '[__]',
-    foreignMatterMax: '[__]',
-    brokenMax: '[__]',
-    ashMax: '[__]',
+    moistureMax: '10',
+    foreignMatterMax: '1',
+    brokenMax: '5',
+    ashMax: '10',
   },
 
   /** Lab used for salmonella and ash tests (Quality page). */
@@ -66,5 +69,5 @@ export const site = {
 export const isSet = (value: string | undefined | null): value is string =>
   Boolean(value && value.trim() && !/\[[^\]]*\]/.test(value));
 
-/** Digits only, for wa.me and tel: links. Empty when the number is still a placeholder. */
+/** Digits only, for tel: links. Empty when the number is still a placeholder. */
 export const digits = (value: string) => (isSet(value) ? value.replace(/[^\d]/g, '') : '');
