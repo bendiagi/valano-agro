@@ -18,8 +18,8 @@ const env = (key: string): string | undefined =>
 
 const WANT_LABEL: Record<string, string> = {
   sample: 'Sample',
-  container: 'Container quote',
-  truckload: 'Truckload quote (Nigeria)',
+  container: 'Container',
+  truckload: 'Truckload (Nigeria)',
 };
 
 const str = (form: FormData, key: string, max: number) => String(form.get(key) ?? '').trim().slice(0, max);
@@ -87,7 +87,18 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (Object.keys(errors).length) return reply(400, { ok: false, error: 'invalid', errors }, lang);
 
   const countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(data.country) ?? data.country;
-  const subject = `${WANT_LABEL[data.want]} · ${countryName} · ${lang.toUpperCase()} · ${data.company}`;
+  // Easy to scan in an inbox, e.g. "Quote request · Sample · Mexico · Acme SA · ES"
+  const subject = [
+    'Quote request',
+    WANT_LABEL[data.want],
+    data.quantity ? `${data.quantity} t` : '',
+    countryName,
+    data.company.replace(/\s+/g, ' '),
+    lang.toUpperCase(),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+    .slice(0, 160);
   const text = [
     `New request from the ${lang === 'es' ? 'Spanish' : 'English'} website`,
     '',
@@ -126,7 +137,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: env('QUOTE_FROM_EMAIL') ?? 'Valano Agro website <onboarding@resend.dev>',
-      to: (env('QUOTE_TO_EMAIL') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      to: (env('QUOTE_TO_EMAIL') || site.contact.email).split(',').map((s) => s.trim()).filter(Boolean),
       reply_to: data.email,
       subject,
       text,
