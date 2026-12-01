@@ -36,11 +36,11 @@ export const site = {
   },
 
   /** Reply promise, in working hours. */
-  replyHours: '[24]',
+  replyHours: '24',
 
   /** Office hours in Lagos time (WAT, UTC+1). Mexico City is UTC−6, 7 hours behind. */
   officeHours: {
-    confirmed: false,
+    confirmed: true,
     days: { en: 'Monday to Friday', es: 'lunes a viernes' },
     openLagos: 8,
     closeLagos: 17,
@@ -60,7 +60,7 @@ export const site = {
   },
 
   /** Lab used for salmonella and ash tests (Quality page). */
-  labName: '[lab name]',
+  labName: 'an accredited laboratory',
 
   /** Upload limit for spec files. Vercel Functions accept requests up to 4.5 MB. */
   uploadLimitMb: 4,

@@ -54,7 +54,7 @@ export const en = {
     hibiscus: { title: 'Dried Hibiscus Specs · Valano Agro', description: 'Whole dried hibiscus calyces from Katsina, Jigawa and Kano: spec table, packaging, container load, minimum order and season.' },
     quality: { title: 'How We Clean, Check and Ship Hibiscus · Valano Agro', description: 'How every load of dried hibiscus is bought, cleaned, dried, tested and delivered, and the documents that come with it.' },
     about: { title: 'About Valano Agro', description: 'Valano Agro supplies clean, pest-free dried hibiscus from northern Nigeria to exporters and importers.' },
-    quote: { title: 'Request a Hibiscus Quote · Valano Agro', description: 'Send the grade, quantity and destination for dried hibiscus. We reply within [24] working hours.' },
+    quote: { title: 'Request a Hibiscus Quote · Valano Agro', description: 'Send the grade, quantity and destination for dried hibiscus. We reply within 24 working hours.' },
     sent: { title: 'Request Sent · Valano Agro', description: 'Your request has been sent to Valano Agro.' },
     privacy: { title: 'Privacy Notice · Valano Agro', description: 'How Valano Agro uses the details you send through this website.' },
     profile: { title: 'Exporter Profile · Valano Agro', description: 'Valano Agro exporter profile: product, spec, company and compliance details.' },
@@ -177,7 +177,7 @@ export const en = {
     },
     cta: {
       heading: 'Tell us what you need',
-      text: 'Send the grade, quantity and destination. We reply within [24] hours.',
+      text: 'Send the grade, quantity and destination. We reply within 24 hours.',
     },
   },
 
@@ -204,8 +204,8 @@ export const en = {
     specNote: 'These limits match first grade whole calyx in the Sudanese hibiscus standard (SSMO 2003/2404), and keep moisture below the 12% ceiling Mexican buyers work to. We can also supply to your spec. Send it to us and we’ll confirm in writing what we can meet.',
     detailsHeading: 'Packing and supply',
     details: {
-      packaging: { term: 'Packaging', text: '25 kg polypropylene bags, labelled with product, load number and date. [Other packaging on request.]' },
-      container: { term: 'Container load', text: 'About 12 t per 40 ft container. [Confirm with your first shipments.]' },
+      packaging: { term: 'Packaging', text: '25 kg polypropylene bags, labelled with product, load number and date. Other packaging on request.' },
+      container: { term: 'Container load', text: 'About 12 t per 40 ft container.' },
       minimum: {
         term: 'Minimum order',
         export: 'One 40 ft container for export; one truckload for exporters in Nigeria.',
@@ -216,7 +216,7 @@ export const en = {
         export: 'FOB Lagos (Apapa or Tin Can).',
         supply: 'Delivered to your warehouse in Nigeria.',
       },
-      season: { term: 'Season', text: 'New crop from about [October]; supply is strongest from about November to April.' },
+      season: { term: 'Season', text: 'New crop from about October; supply is strongest from about November to April.' },
     },
   },
 
@@ -228,7 +228,7 @@ export const en = {
     steps: {
       buy: { title: 'We buy.', text: 'From farmers and traders in Katsina, Jigawa and Kano. We check colour, dryness and insects before we pay.' },
       clean: { title: 'We clean.', text: 'Each load is sorted to remove stems, seeds, sand and stones, to your spec.' },
-      dry: { title: 'We dry and test.', text: 'We measure moisture and dry further if needed. Lab tests for salmonella and ash by {lab} on request.' },
+      dry: { title: 'We dry and test.', text: 'We measure moisture and dry further if needed. Lab tests for salmonella and ash at an accredited laboratory, on request.' },
       fumigate: { title: 'We fumigate and inspect.', text: 'A licensed fumigator treats each load; NAQS inspects it and issues the phytosanitary certificate.' },
       fumigateSupply: { title: 'We fumigate.', text: 'A licensed fumigator treats each load before it leaves us.' },
       seal: { title: 'We seal and ship.', text: 'Bags go into a clean, inspected container, which is sealed and shipped from Lagos.' },
@@ -246,14 +246,14 @@ export const en = {
     supplyDocsHeading: 'What comes with every load',
     supplyDocs: ['Weight of every bag and the load total', 'Moisture reading for the load', 'Lab results, where agreed'],
     paymentHeading: 'Payment terms',
-    payment: '[State the terms you offer, for example a deposit with order and the balance against shipping documents.]',
+    payment: 'Agreed for each order and set out in writing on the pro forma invoice.',
   },
 
   about: {
     heading: 'Who we are',
     paragraphs: [
       'Valano Agro supplies clean, pest-free dried hibiscus from northern Nigeria to exporters and importers.',
-      'Nigerian hibiscus is known for its deep colour, but buyers also need it clean, dry and free of pests, every time. [One or two sentences, in buyers’ own words, on what they told us they need from a supplier.] Valano Agro is built to deliver that.',
+      'Nigerian hibiscus is known for its deep colour, but buyers also need it clean, dry and free of pests, every time. Valano Agro is built to deliver that.',
       'We focus on one product so we can know it well. We check every load, weigh it honestly and put everything in writing.',
     ],
     imageAlt: 'Dried hibiscus calyces piled at a market',
@@ -271,7 +271,7 @@ export const en = {
 
   quote: {
     heading: 'Request a quote or sample',
-    text: 'Tell us what you need. We reply within [24] hours on working days.',
+    text: 'Tell us what you need. We reply within 24 hours on working days.',
     requiredNote: 'All fields are required unless marked optional.',
     optional: 'optional',
     fields: {
@@ -316,7 +316,7 @@ export const en = {
     success: {
       heading: 'Request sent',
       text: 'Thanks, {name}. We’ll reply by {day}.',
-      textNoName: 'Thanks. We’ll reply within [24] working hours.',
+      textNoName: 'Thanks. We’ll reply within 24 working hours.',
       urgent: 'If it’s urgent, call us on {phone}.',
       another: 'Send another request',
     },
@@ -358,7 +358,7 @@ export const en = {
     fumigatorValue: '[Fumigator name and licence number]',
     termsExport: 'FOB Lagos to start.',
     termsSupply: 'Delivered to your warehouse in Nigeria.',
-    bankValue: '[Bank name and account name]. Account details are sent separately, only when asked, by a verified channel.',
+    bankValue: 'Account details are sent separately, only when asked, by a verified channel.',
     dated: 'Updated {date}',
   },
 
@@ -380,7 +380,7 @@ export const en = {
         h: 'Who handles it for us',
         p: ['Our website host (Vercel) and our email provider (Resend) process the form so it reaches our inbox. They may store data outside Nigeria.'],
       },
-      { h: 'How long we keep it', p: ['[12 months] after our last contact, unless an order means we must keep records longer.'] },
+      { h: 'How long we keep it', p: ['12 months after our last contact, unless an order means we must keep records longer.'] },
       { h: 'Your rights', p: ['You can ask to see, correct or delete your details at any time. Write to [sales email].'] },
     ],
   },

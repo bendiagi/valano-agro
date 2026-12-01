@@ -19,7 +19,7 @@ const updated = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-MX', { dat
 <Base lang={lang} page="privacy" title={c.seo.privacy.title} description={c.seo.privacy.description}>
   <PageHead title={p.heading}>
     <p class="muted">{fill(p.updated, { date: updated })}</p>
-    <p class="draft">{p.draft}</p>
+    {process.env.VERCEL_ENV !== 'production' && <p class="draft">{p.draft}</p>}
   </PageHead>
   <section class="section">
     <div class="wrap privacy">

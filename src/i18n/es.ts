@@ -56,7 +56,7 @@ export const es: Copy = {
     hibiscus: { title: 'Especificaciones de Flor de Jamaica · Valano Agro', description: 'Cálices secos enteros de flor de Jamaica de Katsina, Jigawa y Kano: especificaciones, empaque, carga por contenedor y temporada.' },
     quality: { title: 'Calidad y Exportación · Valano Agro', description: 'Cómo compramos, limpiamos, secamos, revisamos y entregamos cada carga de flor de Jamaica, y los documentos que la acompañan.' },
     about: { title: 'Quiénes Somos · Valano Agro', description: 'Valano Agro suministra flor de Jamaica seca, limpia y libre de plagas, del norte de Nigeria a exportadores e importadores.' },
-    quote: { title: 'Solicitar Cotización · Valano Agro', description: 'Indíquenos el grado, la cantidad y el destino de la flor de Jamaica. Respondemos en menos de [24] horas hábiles.' },
+    quote: { title: 'Solicitar Cotización · Valano Agro', description: 'Indíquenos el grado, la cantidad y el destino de la flor de Jamaica. Respondemos en menos de 24 horas hábiles.' },
     sent: { title: 'Solicitud Enviada · Valano Agro', description: 'Su solicitud se envió a Valano Agro.' },
     privacy: { title: 'Aviso de Privacidad · Valano Agro', description: 'Cómo usa Valano Agro los datos que envía por este sitio.' },
     profile: { title: 'Perfil de Exportador · Valano Agro', description: 'Perfil de Valano Agro: producto, especificaciones, datos de la empresa y cumplimiento.' },
@@ -179,7 +179,7 @@ export const es: Copy = {
     },
     cta: {
       heading: 'Díganos qué necesita',
-      text: 'Indíquenos el grado, la cantidad y el destino. Respondemos en menos de [24] horas.',
+      text: 'Indíquenos el grado, la cantidad y el destino. Respondemos en menos de 24 horas.',
     },
   },
 
@@ -206,8 +206,8 @@ export const es: Copy = {
     specNote: 'Estos límites corresponden al primer grado de cáliz entero de la norma sudanesa para flor de Jamaica (SSMO 2003/2404) y mantienen la humedad por debajo del 12 % con el que trabajan los compradores en México. También podemos cumplir con su especificación. Envíenosla y le confirmamos por escrito.',
     detailsHeading: 'Empaque y suministro',
     details: {
-      packaging: { term: 'Empaque', text: 'Sacos de polipropileno de 25 kg, etiquetados con producto, número de carga y fecha. [Otros empaques a solicitud.]' },
-      container: { term: 'Carga por contenedor', text: 'Aproximadamente 12 t por contenedor de 40 pies. [Confirmar con los primeros envíos.]' },
+      packaging: { term: 'Empaque', text: 'Sacos de polipropileno de 25 kg, etiquetados con producto, número de carga y fecha. Otros empaques a solicitud.' },
+      container: { term: 'Carga por contenedor', text: 'Aproximadamente 12 t por contenedor de 40 pies.' },
       minimum: {
         term: 'Pedido mínimo',
         export: 'Un contenedor de 40 pies.',
@@ -218,7 +218,7 @@ export const es: Copy = {
         export: 'FOB Lagos (Apapa o Tin Can).',
         supply: 'Entrega en su almacén en Nigeria.',
       },
-      season: { term: 'Temporada', text: 'Cosecha nueva desde [octubre]; mayor oferta de noviembre a abril.' },
+      season: { term: 'Temporada', text: 'Cosecha nueva desde octubre; mayor oferta de noviembre a abril.' },
     },
   },
 
@@ -230,7 +230,7 @@ export const es: Copy = {
     steps: {
       buy: { title: 'Compramos', text: 'a productores y comerciantes de Katsina, Jigawa y Kano. Revisamos color, humedad e insectos antes de pagar.' },
       clean: { title: 'Limpiamos.', text: 'Cada carga se selecciona para quitar tallos, semillas, arena y piedras.' },
-      dry: { title: 'Secamos y medimos', text: 'la humedad, y secamos más si es necesario. Pruebas de salmonella y ceniza por {lab} a solicitud.' },
+      dry: { title: 'Secamos y medimos', text: 'la humedad, y secamos más si es necesario. Pruebas de salmonella y ceniza en un laboratorio acreditado, a solicitud.' },
       fumigate: { title: 'Fumigamos e inspeccionamos.', text: 'Un fumigador autorizado trata cada carga; NAQS la inspecciona y emite el certificado fitosanitario.' },
       fumigateSupply: { title: 'Fumigamos.', text: 'Un fumigador autorizado trata cada carga antes de que salga.' },
       seal: { title: 'Sellamos y enviamos', text: 'en un contenedor limpio e inspeccionado, desde Lagos.' },
@@ -248,14 +248,14 @@ export const es: Copy = {
     supplyDocsHeading: 'Lo que acompaña cada carga',
     supplyDocs: ['Peso de cada saco y total de la carga', 'Lectura de humedad de la carga', 'Resultados de laboratorio, si se acuerdan'],
     paymentHeading: 'Condiciones de pago',
-    payment: '[Indique las condiciones que ofrece, por ejemplo un anticipo con el pedido y el saldo contra documentos de embarque.]',
+    payment: 'Se acuerdan en cada pedido y quedan por escrito en la factura proforma.',
   },
 
   about: {
     heading: 'Quiénes somos',
     paragraphs: [
       'Valano Agro suministra flor de Jamaica seca, limpia y libre de plagas, del norte de Nigeria a exportadores e importadores.',
-      'La flor de Jamaica de Nigeria es conocida por su color intenso, pero los compradores también la necesitan limpia, seca y libre de plagas, siempre. [Una o dos frases, con las palabras de los compradores, sobre lo que nos dijeron que necesitan de un proveedor.] Valano Agro existe para cumplir con eso.',
+      'La flor de Jamaica de Nigeria es conocida por su color intenso, pero los compradores también la necesitan limpia, seca y libre de plagas, siempre. Valano Agro existe para cumplir con eso.',
       'Nos enfocamos en un solo producto para conocerlo bien. Revisamos cada carga, la pesamos con honestidad y lo ponemos todo por escrito.',
     ],
     imageAlt: 'Cálices secos de flor de Jamaica en un mercado',
@@ -273,7 +273,7 @@ export const es: Copy = {
 
   quote: {
     heading: 'Solicitar cotización o muestra',
-    text: 'Indíquenos lo que necesita. Respondemos en menos de [24] horas hábiles.',
+    text: 'Indíquenos lo que necesita. Respondemos en menos de 24 horas hábiles.',
     requiredNote: 'Todos los campos son obligatorios, salvo los marcados como opcionales.',
     optional: 'opcional',
     fields: {
@@ -318,7 +318,7 @@ export const es: Copy = {
     success: {
       heading: 'Solicitud enviada',
       text: 'Gracias, {name}. Le responderemos antes del {day}.',
-      textNoName: 'Gracias. Le responderemos en menos de [24] horas hábiles.',
+      textNoName: 'Gracias. Le responderemos en menos de 24 horas hábiles.',
       urgent: 'Si es urgente, llámenos al {phone}.',
       another: 'Enviar otra solicitud',
     },
@@ -360,7 +360,7 @@ export const es: Copy = {
     fumigatorValue: '[Nombre y número de licencia del fumigador]',
     termsExport: 'FOB Lagos para empezar.',
     termsSupply: 'Entrega en su almacén en Nigeria.',
-    bankValue: '[Nombre del banco y titular de la cuenta]. Los datos de la cuenta se envían por separado, solo a solicitud y por un canal verificado.',
+    bankValue: 'Los datos de la cuenta se envían por separado, solo a solicitud y por un canal verificado.',
     dated: 'Actualizado el {date}',
   },
 
@@ -382,7 +382,7 @@ export const es: Copy = {
         h: 'Quién los trata por nosotros',
         p: ['Nuestro proveedor de alojamiento web (Vercel) y nuestro proveedor de correo (Resend) procesan el formulario para que llegue a nuestro buzón. Pueden guardar datos fuera de Nigeria.'],
       },
-      { h: 'Cuánto tiempo los conservamos', p: ['[12 meses] después de nuestro último contacto, salvo que un pedido nos obligue a conservar registros por más tiempo.'] },
+      { h: 'Cuánto tiempo los conservamos', p: ['12 meses después de nuestro último contacto, salvo que un pedido nos obligue a conservar registros por más tiempo.'] },
       { h: 'Sus derechos', p: ['Puede pedirnos ver, corregir o borrar sus datos en cualquier momento. Escriba a [correo de ventas].'] },
     ],
   },
