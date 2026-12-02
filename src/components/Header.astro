@@ -159,10 +159,11 @@ const current = (key: PageKey) =>
     color: var(--c-charcoal);
     font-weight: 500;
   }
-  .menu-toggle svg { width: 1.25rem; height: 1.25rem; }
-  .menu-toggle__close { display: none; }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__open { display: none; }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__close { display: block; }
+  /* The icons are drawn by Icon.astro, outside this component's scope, so these need :global. */
+  .menu-toggle :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; }
+  .menu-toggle :global(.menu-toggle__close) { display: none; }
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__open) { display: none; }
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__close) { display: block; }
 
   .site-menu {
     position: absolute;
